@@ -1,37 +1,61 @@
 <?php
 /**
- * Template Sidebar Navigasi
+ * Template Sidebar Navigasi Dinamis
+ * Menampilkan menu berdasarkan status login (Auth::check()) dan role pengguna.
+ * Catatan keamanan: menyembunyikan menu BUKAN pengganti pemeriksaan akses di router.
  */
+$baseUrl = defined("BASE_URL") ? BASE_URL : "/lab10_php_oop";
 $currentRoute = $routeKey ?? "barang/index";
+$loggedInUser = Auth::user();
 ?>
 <aside class="sidebar">
+<?php if (Auth::check()): ?>
+    <div class="sidebar-title">Menu Akun</div>
+    <nav>
+        <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, "UTF-8") ?>/dashboard/index" class="<?= $currentRoute === 'dashboard/index' ? 'active' : '' ?>">
+            Dashboard
+        </a>
+        <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, "UTF-8") ?>/profil/index" class="<?= $currentRoute === 'profil/index' ? 'active' : '' ?>">
+            Profil
+        </a>
+        <?php if (($loggedInUser["role"] ?? "") === "admin"): ?>
+            <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, "UTF-8") ?>/admin/kelola" class="<?= $currentRoute === 'admin/kelola' ? 'active' : '' ?>">
+                Kelola Admin
+            </a>
+        <?php endif; ?>
+        <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, "UTF-8") ?>/auth/logout">
+            Logout
+        </a>
+    </nav>
+
     <div class="sidebar-title">Menu Barang</div>
     <nav>
-        <a href="/lab10_php_oop/barang/index" class="<?= $currentRoute === 'barang/index' ? 'active' : '' ?>">
+        <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, "UTF-8") ?>/barang/index" class="<?= $currentRoute === 'barang/index' ? 'active' : '' ?>">
             Daftar Barang
         </a>
-        <a href="/lab10_php_oop/barang/tambah" class="<?= $currentRoute === 'barang/tambah' ? 'active' : '' ?>">
+        <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, "UTF-8") ?>/barang/tambah" class="<?= $currentRoute === 'barang/tambah' ? 'active' : '' ?>">
             Tambah Barang
         </a>
     </nav>
 
     <div class="sidebar-title">Menu Kategori</div>
     <nav>
-        <a href="/lab10_php_oop/kategori/index" class="<?= $currentRoute === 'kategori/index' ? 'active' : '' ?>">
+        <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, "UTF-8") ?>/kategori/index" class="<?= $currentRoute === 'kategori/index' ? 'active' : '' ?>">
             Daftar Kategori
         </a>
-        <a href="/lab10_php_oop/kategori/tambah" class="<?= $currentRoute === 'kategori/tambah' ? 'active' : '' ?>">
+        <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, "UTF-8") ?>/kategori/tambah" class="<?= $currentRoute === 'kategori/tambah' ? 'active' : '' ?>">
             Tambah Kategori
         </a>
     </nav>
-
-    <div class="sidebar-title">Latihan Dasar</div>
+<?php else: ?>
+    <div class="sidebar-title">Autentikasi</div>
     <nav>
-        <a href="/lab10_php_oop/latihan/mobil.php">Class Mobil</a>
-        <a href="/lab10_php_oop/latihan/mahasiswa.php">Class Mahasiswa</a>
-        <a href="/lab10_php_oop/latihan/produk.php">Class Produk</a>
-        <a href="/lab10_php_oop/latihan/form_input.php">Form Dinamis</a>
-        <a href="/lab10_php_oop/latihan/tes_db.php">Uji Database</a>
-        <a href="/lab10_php_oop/latihan/user.php">Form + DB Users</a>
+        <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, "UTF-8") ?>/auth/login" class="<?= $currentRoute === 'auth/login' ? 'active' : '' ?>">
+            Login
+        </a>
+        <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, "UTF-8") ?>/auth/register" class="<?= $currentRoute === 'auth/register' ? 'active' : '' ?>">
+            Registrasi
+        </a>
     </nav>
+<?php endif; ?>
 </aside>

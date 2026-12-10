@@ -2,6 +2,7 @@
 /**
  * Template Header Bersama
  */
+$baseUrl = defined("BASE_URL") ? BASE_URL : "/lab10_php_oop";
 $judulHalaman = $pageTitle ?? "Aplikasi Inventaris Barang (PHP OOP)";
 ?>
 <!DOCTYPE html>
@@ -9,18 +10,23 @@ $judulHalaman = $pageTitle ?? "Aplikasi Inventaris Barang (PHP OOP)";
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($judulHalaman) ?> - Praktikum 10</title>
-    <link rel="stylesheet" href="/lab10_php_oop/assets/css/style.css">
+    <title><?= e($judulHalaman) ?> - Praktikum 11</title>
+    <link rel="stylesheet" href="<?= e($baseUrl) ?>/assets/css/style.css?v=11">
 </head>
 <body>
 <header class="app-header">
     <div class="header-inner">
         <div>
             <h1>Aplikasi Modular PHP OOP</h1>
-            <p class="header-subtitle">Praktikum 10 — Pemrograman Web (IFE306)</p>
+            <p class="header-subtitle">Praktikum 11 — Autentikasi &amp; Manajemen Sesi PHP (IFE306)</p>
         </div>
         <div class="header-badge">
-            Kartika Juliana Sasongko (312310267) • TI.25.1D
+            <?php if (class_exists("Auth") && Auth::check()): ?>
+                <?php $authUser = Auth::user(); ?>
+                <?= htmlspecialchars($authUser["nama"], ENT_QUOTES, "UTF-8") ?> (<?= htmlspecialchars($authUser["role"], ENT_QUOTES, "UTF-8") ?>)
+            <?php else: ?>
+                Kartika Juliana Sasongko (312310267) • TI.25.1D
+            <?php endif; ?>
         </div>
     </div>
 </header>
