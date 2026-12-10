@@ -1,67 +1,70 @@
-# Praktikum 10: PHP OOP dan Framework Modular (`Lab10Web`)
+# Praktikum 11: Autentikasi dan Manajemen Sesi PHP (`Lab10Web` / `lab10_php_oop`)
 
-**Mata Kuliah:** Pemrograman Web (IFE306)  
-**Dosen Pengampu:** Agung Nugroho, S.Kom., M.Kom.  
-**Program Studi:** S1 Teknik Informatika, Fakultas Teknik, Universitas Pelita Bangsa, Bekasi (2026)
-
----
+**Mata Kuliah:** Pemrograman Web (IFE306) — Praktikum 11  
+**Program Studi:** Teknik Informatika, Universitas Pelita Bangsa (2026)
 
 ### Identitas Mahasiswa
 - **Nama:** Kartika Juliana Sasongko
 - **NIM:** 312310267
-- **Kelas:** TI.25.1D
-- **GitHub:** [https://github.com/kartika573](https://github.com/kartika573)
-- **Repository Project:** [https://github.com/kartika573/Lab10Web](https://github.com/kartika573/Lab10Web)
+- **Kelas:** I251D
+- **Repository Project:** [https://github.com/kartika573/Lab10Web](https://github.com/kartika573/Lab10Web) (Branch: `praktikum-11`)
 
 ---
 
-## 1. Deskripsi Project
+## 1. Tujuan Praktikum 11
 
-Proyek ini merupakan implementasi **Praktikum 10 — PHP OOP dan Framework Modular** yang menerapkan konsep *Object-Oriented Programming* (OOP), *class library* (`Form` dan `Database` berbasis MySQLi *prepared statement*), *template* bersama, *front controller*, *routing whitelist*, serta *URL rewrite* `.htaccess` pada aplikasi CRUD `data_barang` dari Praktikum 9 (`Lab9Web`) dan modul pengayaan `kategori`.
+Praktikum 11 melanjutkan kerangka aplikasi **Praktikum 10 (`lab10_php_oop`)** tanpa membuat aplikasi baru dari awal dan tetap mempertahankan `class Form`, `class Database`, `config.php`, *front controller* `index.php`, *routing whitelist*, modul CRUD Praktikum 10 (`barang` dan `kategori`), template, serta `.htaccess`.
 
-Cakupan fitur utama:
-1. **Latihan Dasar OOP (`latihan/`):**
-   - `mobil.php`: Implementasi `class Mobil`, properti `private`, *constructor*, serta *method* `gantiWarna()` dan `tampilkanInfo()`.
-   - `mahasiswa.php`: `class Mahasiswa` dengan tiga *object* independen yang membuktikan perubahan properti pada satu *object* tidak memengaruhi *object* lainnya.
-   - `produk.php`: `class Produk` dengan properti `private`, *constructor*, `ubahHarga()`, `tambahStok()`, dan `tampilkanInfo()`.
-   - `form_input.php` & `terima.php`: Penerapan `class Form` untuk tipe `text`, `password`, `date`, `radio`, `select`, `checkbox` multi nilai, dan `textarea` lengkap dengan atribut `required`, nilai *default*, serta *escaping* `htmlspecialchars` pada penerima `POST`.
-   - `tes_db.php` & `user.php`: Uji koneksi `class Database` dan integrasi `Form` + `Database` untuk tabel `users` (tambah, tampil daftar, dan hapus via `POST`).
-2. **Aplikasi Modular Utama (`index.php`, `class/`, `module/`, `template/`):**
-   - `class/Form.php`: Pembangun form dinamis dengan *escaping* `htmlspecialchars`, atribut `required`, nilai *default*, serta pengisian ulang (*re-population*) saat validasi *server-side* gagal.
-   - `class/Database.php`: Pengelola koneksi MySQLi (`utf8mb4`) menggunakan **prepared statement** untuk seluruh operasi berinput pada tabel `users`, `data_barang`, dan `kategori`.
-   - `index.php` & `.htaccess`: *Front controller* berbasis `PATH_INFO` dengan *whitelist route* dan halaman `404` untuk *route* tidak terdaftar.
-   - `module/barang/`: CRUD lengkap tabel `data_barang` (`index`, `tambah`, `ubah`, dan `hapus` wajib `POST` + validasi ID & token CSRF).
-   - `module/kategori/`: Modul pengayaan (`index`, `tambah`, `ubah`) yang terhubung ke *sidebar* dan *whitelist router*.
+Tujuan praktikum ini meliputi:
+1. Memahami konsep autentikasi, otorisasi, *session*, dan *cookie* dalam PHP.
+2. Mengembangkan fitur registrasi pengguna dengan *password hashing* (`password_hash()`) dan validasi *server-side*.
+3. Mengimplementasikan fitur login (`password_verify()`), regenerasi ID sesi (`session_regenerate_id(true)`), dan logout (penghapusan session serta cookie sesi).
+4. Mengelola sesi PHP secara terpusat melalui `class Auth` dan membatasi akses *route* pada *front controller* berdasarkan status login dan *role*.
+5. Mengintegrasikan autentikasi dan otorisasi penuh ke modul CRUD Praktikum 10, halaman profil pengguna, serta halaman pengelolaan admin.
 
 ---
 
-## 2. Kebutuhan Perangkat
+## 2. Kondisi Awal Praktikum 10
 
-- **Sistem Operasi:** Windows 10/11 (64-bit)
-- **Web Server:** Apache HTTP Server (XAMPP di `C:\xampp2`) dengan `mod_rewrite` aktif dan `AllowOverride All` pada direktori `htdocs`
-- **PHP:** PHP 8.2.12 dengan ekstensi `mysqli` dan `mbstring` aktif
-- **Database:** MySQL / MariaDB (XAMPP)
-- **Browser & Editor:** Google Chrome / Mozilla Firefox / Microsoft Edge dan Visual Studio Code
+Sebelum menambahkan fitur autentikasi, aplikasi Praktikum 10 (`http://localhost/lab10_php_oop/`) telah diverifikasi berjalan normal meliputi tampilan Daftar Data Barang, Tambah Barang, Ubah Barang, Hapus Barang (`POST`), dan *URL rewriting* `.htaccess`.
+
+![Kondisi Awal Praktikum 10](screenshots/01-kondisi-awal-praktikum10.png)
 
 ---
 
-## 3. Instalasi dan Konfigurasi Database
+## 3. Kebutuhan Perangkat & Lingkungan Pengujian
 
-1. **Aktifkan Apache dan MySQL** melalui XAMPP Control Panel (`C:\xampp2\xampp-control.exe`).
-2. **Pastikan `mod_rewrite` aktif dan `AllowOverride All`** pada `C:\xampp2\apache\conf\httpd.conf`:
-   - Baris `LoadModule rewrite_module modules/mod_rewrite.so` aktif (tanpa tanda `#`).
-   - Di dalam `<Directory "C:/xampp2/htdocs">`, tertulis `AllowOverride All`.
-3. **Clone atau letakkan proyek** di `C:\xampp2\htdocs\lab10_php_oop`:
-   ```bash
-   git clone https://github.com/kartika573/Lab10Web.git C:\xampp2\htdocs\lab10_php_oop
+- **Sistem Operasi:** Windows (64-bit)
+- **Web Server:** Apache/2.4.58 (Win64) (`C:\xampp2\apache`, `mod_rewrite` aktif dan `AllowOverride All`)
+- **PHP:** PHP 8.2.12 (ekstensi `mysqli` dan `mysqlnd` aktif)
+- **Database:** MariaDB 10.4.32 (`mysql Ver 15.1 Distrib 10.4.32-MariaDB`)
+- **Browser Pengujian:** Google Chrome 131.0.6778.70 (Microsoft Edge 158.0.4370.61 dan Mozilla Firefox 157.0.1 juga terpasang)
+
+---
+
+## 4. Konfigurasi Database, `BASE_URL`, dan Cara Menjalankan
+
+1. **Jalankan Apache dan MariaDB/MySQL** dari instalasi XAMPP (`C:\xampp2`).
+2. **Konfigurasi `.htaccess` (URL Rewrite):**
+   Nilai `RewriteBase` disesuaikan dengan nama folder project sebenarnya:
+   ```apache
+   <IfModule mod_rewrite.c>
+       RewriteEngine On
+       RewriteBase /lab10_php_oop/
+
+       RewriteCond %{REQUEST_FILENAME} !-f
+       RewriteCond %{REQUEST_FILENAME} !-d
+       RewriteRule ^(.*)$ index.php/$1 [QSA,L]
+   </IfModule>
    ```
-4. **Salin dan sesuaikan file konfigurasi database:**
-   ```powershell
-   Copy-Item config.example.php config.php
-   ```
-   Isi `config.php`:
+3. **Konfigurasi `config.php` (mengacu ke `config.example.php`):**
+   Satu konstanta `BASE_URL` didefinisikan di `config.php` dan dipakai di seluruh redirect serta tautan navigasi:
    ```php
    <?php
+   if (!defined("BASE_URL")) {
+       define("BASE_URL", "/lab10_php_oop");
+   }
+
    $config = [
        "host"     => "localhost",
        "username" => "root",
@@ -69,17 +72,16 @@ Cakupan fitur utama:
        "db_name"  => "lab10_oop"
    ];
    ```
-   *(File `config.php` dikecualikan melalui `.gitignore` agar kredensial lokal tidak ikut terunggah ke repository.)*
-5. **Buat dan impor database `lab10_oop`:**
-   ```powershell
-   Get-Content "C:\xampp2\htdocs\lab10_php_oop\database\lab10_oop.sql" -Raw | C:\xampp2\mysql\bin\mysql.exe -u root
-   ```
-6. **Buka aplikasi di browser:**
-   `http://localhost/lab10_php_oop/`
+   *(File `config.php` tetap diabaikan oleh `.gitignore`.)*
+4. **Database & Migrasi:**
+   - Untuk instalasi baru, impor `database/lab10_oop.sql` terlebih dahulu, kemudian jalankan `database/migration_users_p11.sql`.
+   - Untuk database Praktikum 10 yang sudah berisi data, jalankan `database/migration_users_p11.sql` melalui **phpMyAdmin**.
+5. **Akses Aplikasi:**
+   Buka `http://localhost/lab10_php_oop/` atau `http://localhost/lab10_php_oop/auth/login`.
 
 ---
 
-## 4. Struktur Folder
+## 5. Struktur Direktori Terbaru
 
 ```text
 lab10_php_oop/
@@ -87,177 +89,328 @@ lab10_php_oop/
 ├── .gitignore
 ├── config.example.php
 ├── config.php                  (lokal, diabaikan oleh .gitignore)
-├── index.php                   (front controller & whitelist router)
+├── index.php                   (front controller, session_start, whitelist & proteksi route)
 ├── README.md
 ├── assets/
 │   └── css/
 │       └── style.css
 ├── class/
-│   ├── Database.php
+│   ├── Auth.php                [BARU]
+│   ├── Database.php            (diperluas: findUserByEmail, registerUser, getAllUsersForAdmin)
 │   └── Form.php
 ├── database/
-│   └── lab10_oop.sql
+│   ├── lab10_oop.sql
+│   └── migration_users_p11.sql [BARU]
 ├── gambar/
-│   ├── hp_oppo.jpg
-│   ├── hp_samsung.jpg
-│   └── hp_xiaomi.jpg
 ├── laporan/
-│   └── Laporan_Praktikum10.docx
 ├── latihan/
-│   ├── form_input.php
-│   ├── mahasiswa.php
-│   ├── mobil.php
-│   ├── produk.php
-│   ├── terima.php
-│   ├── tes_db.php
-│   └── user.php
 ├── module/
-│   ├── barang/
-│   │   ├── hapus.php
-│   │   ├── index.php
-│   │   ├── tambah.php
-│   │   └── ubah.php
-│   └── kategori/
-│       ├── index.php
-│       ├── tambah.php
-│       └── ubah.php
+│   ├── admin/                  [BARU]
+│   │   └── kelola.php
+│   ├── auth/                   [BARU]
+│   │   ├── login.php
+│   │   ├── logout.php
+│   │   └── register.php
+│   ├── barang/                 (dari Praktikum 10)
+│   ├── dashboard/              [BARU]
+│   │   └── index.php
+│   ├── kategori/               (dari Praktikum 10)
+│   └── profil/                 [BARU]
+│       └── index.php
 ├── screenshots/
-│   └── *.png
 └── template/
     ├── footer.php
     ├── header.php
-    └── sidebar.php
+    └── sidebar.php             (navigasi dinamis sesuai Auth::check() dan role)
 ```
 
----
-
-## 5. Daftar Route Aplikasi
-
-### Route Aplikasi Modular (Whitelist pada `index.php`)
-
-| Route URL | File Modul | Metode HTTP | Keterangan |
-| :--- | :--- | :---: | :--- |
-| `/lab10_php_oop/` | `module/barang/index.php` | `GET` | Halaman default aplikasi (daftar barang) |
-| `/lab10_php_oop/barang/index` | `module/barang/index.php` | `GET` | Daftar seluruh data barang |
-| `/lab10_php_oop/barang/tambah` | `module/barang/tambah.php` | `GET`, `POST` | Form dan proses tambah data barang |
-| `/lab10_php_oop/barang/ubah?id={id}` | `module/barang/ubah.php` | `GET`, `POST` | Form dan proses ubah data barang |
-| `/lab10_php_oop/barang/hapus` | `module/barang/hapus.php` | `POST` | Proses hapus barang (validasi ID & CSRF) |
-| `/lab10_php_oop/kategori/index` | `module/kategori/index.php` | `GET` | Daftar seluruh kategori barang |
-| `/lab10_php_oop/kategori/tambah` | `module/kategori/tambah.php` | `GET`, `POST` | Form dan proses tambah kategori |
-| `/lab10_php_oop/kategori/ubah?id={id}` | `module/kategori/ubah.php` | `GET`, `POST` | Form dan proses ubah kategori |
-| *Route tidak terdaftar* (contoh: `/lab10_php_oop/admin/rahasia`) | Halaman 404 | `ALL` | Mengembalikan HTTP status `404 Not Found` |
-
-### Halaman Latihan Dasar
-
-- `http://localhost/lab10_php_oop/latihan/mobil.php`
-- `http://localhost/lab10_php_oop/latihan/mahasiswa.php`
-- `http://localhost/lab10_php_oop/latihan/produk.php`
-- `http://localhost/lab10_php_oop/latihan/form_input.php`
-- `http://localhost/lab10_php_oop/latihan/tes_db.php`
-- `http://localhost/lab10_php_oop/latihan/user.php`
+![Struktur Direktori Terbaru](screenshots/02-struktur-direktori.png)
 
 ---
 
-## 6. Langkah Pengujian
+## 6. Perubahan Skema Tabel `users` & Skrip Migrasi
 
-1. **Pengujian Latihan Dasar OOP:**
-   - Akses seluruh halaman pada folder `latihan/` secara berurutan.
-   - Pada `mahasiswa.php`, pastikan perubahan properti pada `$mhs2` tidak mengubah `$mhs1` dan `$mhs3`.
-   - Pada `form_input.php`, isi semua jenis field termasuk lebih dari satu *checkbox* hobi, kirim ke `terima.php`, lalu verifikasi hasilnya tampil dengan *escaping* `htmlspecialchars`.
-   - Pada `tes_db.php`, pastikan tampil `"Koneksi database berhasil."`, lalu uji tambah dan hapus pengguna di `user.php`.
-2. **Pengujian Template, Sidebar, dan Routing:**
-   - Buka `http://localhost/lab10_php_oop/barang/index` dan pastikan *header*, *sidebar*, konten, *footer*, serta CSS dan gambar termuat rapi.
-   - Uji seluruh tautan menu *sidebar* (`Daftar Barang`, `Tambah Barang`, `Daftar Kategori`, `Tambah Kategori`).
-   - Buka `http://localhost/lab10_php_oop/admin/rahasia` dan pastikan muncul halaman 404 dengan status HTTP `404`.
-3. **Pengujian CRUD, Validasi Server-Side, dan Karakter Khusus:**
-   - Uji validasi gagal pada `/barang/tambah` dengan memasukkan harga beli/stok negatif (misalnya `-5000` dan `-3`), pastikan pesan error tampil dan seluruh input yang sudah diisi tidak hilang.
-   - Uji input dengan tanda kutip tunggal/ganda dan karakter khusus (`Mouse 'Gaming' "Pro" & <USB>`), pastikan tersimpan aman lewat *prepared statement* dan tampil ter-*escape* aman di tabel.
-   - Uji ubah data melalui `/barang/ubah?id=...` dan hapus data melalui tombol **Hapus** (`POST`).
-   - Uji daftar, tambah, dan ubah pada modul pengayaan `kategori`.
+### Kondisi Sebelum Migrasi
+Pada Praktikum 10, tabel `users` sudah memiliki kolom `id`, `nama`, `email` (dengan indeks `PRIMARY KEY` pada `id` dan `UNIQUE KEY uq_users_email` pada `email`) serta sudah berisi **2 baris akun awal**.
 
----
+![Struktur Tabel users Sebelum Migrasi](screenshots/03-struktur-tabel-users-sebelum.png)
 
-## 7. Dokumentasi Hasil Pengujian (Screenshot)
+### Skrip Migrasi Bertahap (`database/migration_users_p11.sql`)
+Karena tabel `users` sudah berisi 2 baris data dan indeks `uq_users_email` sudah ada, migrasi dilakukan secara bertahap: menambahkan kolom `password_hash` sebagai `NULL` dan `role` dengan nilai default `'user'`, mengisi seluruh baris lama dengan hasil `password_hash()` PHP (bukan teks biasa), lalu mengubah `password_hash` menjadi `NOT NULL`:
 
-### A. Latihan Dasar OOP & Integrasi Form + Database
+```sql
+USE `lab10_oop`;
 
-**1. Class Mobil (`latihan/mobil.php`)**  
-![01_class_mobil](screenshots/01_class_mobil.png)
+ALTER TABLE `users`
+    ADD COLUMN `password_hash` VARCHAR(255) NULL AFTER `email`,
+    ADD COLUMN `role` VARCHAR(20) NOT NULL DEFAULT 'user' AFTER `password_hash`;
 
-**2. Class Mahasiswa — 3 Object Independen (`latihan/mahasiswa.php`)**  
-![02_class_mahasiswa](screenshots/02_class_mahasiswa.png)
+UPDATE `users`
+SET `password_hash` = '$2y$10$7ynb6ARV59s0KNmeLMRp7.ZxfX8BJsVDxVBz55rlkv5VvR7UgXPRy'
+WHERE `password_hash` IS NULL;
 
-**3. Class Produk (`latihan/produk.php`)**  
-![03_class_produk](screenshots/03_class_produk.png)
+ALTER TABLE `users`
+    MODIFY COLUMN `password_hash` VARCHAR(255) NOT NULL;
+```
 
-**4. Kode Class Form (`class/Form.php`)**  
-![04_class_form_kode](screenshots/04_class_form_kode.png)
+### Kondisi Sesudah Migrasi
+Struktur akhir minimum terpenuhi: `id` (`INT`, `PRIMARY KEY`, `AUTO_INCREMENT`), `nama` (`VARCHAR(100)`), `email` (`VARCHAR(120)`, `UNIQUE`), `password_hash` (`VARCHAR(255) NOT NULL`), dan `role` (`VARCHAR(20) NOT NULL DEFAULT 'user'`).
 
-**5. Penggunaan Class Form Dinamis (`latihan/form_input.php`)**  
-![05_penggunaan_form](screenshots/05_penggunaan_form.png)
-
-**6. Hasil Penerima POST Form (`latihan/terima.php`)**  
-![06_hasil_post_form](screenshots/06_hasil_post_form.png)
-
-**7. Uji Koneksi Database (`latihan/tes_db.php`)**  
-![07_koneksi_database](screenshots/07_koneksi_database.png)
-
-**8. Integrasi Form + Database Tabel `users` (`latihan/user.php`)**  
-![08_integrasi_form_db](screenshots/08_integrasi_form_db.png)
+![Struktur Tabel users Sesudah Migrasi](screenshots/04-migrasi-tabel-users-sesudah.png)
 
 ---
 
-### B. Struktur Proyek, Template, dan Routing
+## 7. Daftar Route Aplikasi
 
-**9. Struktur Direktori Proyek `lab10_php_oop`**  
-![09_struktur_direktori](screenshots/09_struktur_direktori.png)
-
-**10. Tampilan Template Bersama (Header, Sidebar, Konten, Footer)**  
-![10_template](screenshots/10_template.png)
-
-**11. Route `/lab10_php_oop/barang/index`**  
-![11_route_barang_index](screenshots/11_route_barang_index.png)
-
-**12. Route `/lab10_php_oop/barang/tambah`**  
-![12_route_barang_tambah](screenshots/12_route_barang_tambah.png)
-
-**13. Route `/lab10_php_oop/barang/ubah?id=1`**  
-![13_route_barang_ubah](screenshots/13_route_barang_ubah.png)
-
-**14. Penanganan Route Tidak Terdaftar (`/lab10_php_oop/admin/rahasia` -> HTTP 404)**  
-![14_route_404](screenshots/14_route_404.png)
-
----
-
-### C. Pengujian CRUD Barang, Validasi Server-Side, dan Karakter Khusus
-
-**15. Hasil Tambah Data Barang Berhasil**  
-![15_crud_tambah_berhasil](screenshots/15_crud_tambah_berhasil.png)
-
-**16. Hasil Ubah Data Barang Berhasil**  
-![16_crud_ubah_berhasil](screenshots/16_crud_ubah_berhasil.png)
-
-**17. Hasil Hapus Data Barang Berhasil (Metode POST)**  
-![17_crud_hapus_berhasil](screenshots/17_crud_hapus_berhasil.png)
-
-**18. Validasi Server-Side Gagal (Pesan Error Tampil & Input Tidak Hilang)**  
-![18_validasi_gagal](screenshots/18_validasi_gagal.png)
-
-**19. Pengujian Input Tanda Kutip & Karakter Khusus (`Mouse 'Gaming' "Pro" & <USB>`)**  
-![19_input_karakter_khusus](screenshots/19_input_karakter_khusus.png)
+| Route | File Modul | Terproteksi | Role Dibutuhkan | Keterangan |
+| :--- | :--- | :---: | :---: | :--- |
+| `/` atau `barang/index` | `module/barang/index.php` | Tidak | - | Daftar data barang (CRUD Praktikum 10) |
+| `barang/tambah` | `module/barang/tambah.php` | Ya | `user` / `admin` | Tambah data barang (wajib login) |
+| `barang/ubah` | `module/barang/ubah.php` | Ya | `user` / `admin` | Ubah data barang (wajib login) |
+| `barang/hapus` | `module/barang/hapus.php` | Ya | `user` / `admin` | Hapus data barang via `POST` + CSRF (wajib login) |
+| `kategori/index` | `module/kategori/index.php` | Tidak | - | Daftar kategori barang |
+| `kategori/tambah` | `module/kategori/tambah.php` | Ya | `user` / `admin` | Tambah kategori barang (wajib login) |
+| `kategori/ubah` | `module/kategori/ubah.php` | Ya | `user` / `admin` | Ubah kategori barang (wajib login) |
+| `auth/register` | `module/auth/register.php` | Tidak | - | Form dan proses registrasi akun baru (`role = 'user'`) |
+| `auth/login` | `module/auth/login.php` | Tidak | - | Form dan proses login pengguna |
+| `auth/logout` | `module/auth/logout.php` | Tidak | - | Menghapus session, cookie sesi, dan redirect ke login |
+| `dashboard/index` | `module/dashboard/index.php` | Ya | `user` / `admin` | Dashboard pengguna terproteksi |
+| `profil/index` | `module/profil/index.php` | Ya | `user` / `admin` | Halaman profil dari data session aktif |
+| `admin/kelola` | `module/admin/kelola.php` | Ya | `admin` | Daftar seluruh pengguna tanpa kolom `password_hash` |
+| *Route tidak terdaftar* | Halaman `404` | Tidak | - | Mengembalikan HTTP status `404 Not Found` |
 
 ---
 
-### D. Modul Pengayaan Kategori & Repository GitHub
+## 8. Akun Uji (Tanpa Password Asli)
 
-**20. Halaman Repository GitHub `Lab10Web`**  
-![20_github_repo](screenshots/20_github_repo.png)
+| ID | Nama | Email | Role | Keterangan |
+| :---: | :--- | :--- | :---: | :--- |
+| 1 | Kartika Juliana Sasongko | `kartika.sasongko@pelitabangsa.ac.id` | `user` | Akun lama Praktikum 10 (migrasi bertahap) |
+| 2 | Andi Pratama | `andi.pratama@example.com` | `user` | Akun lama Praktikum 10 (migrasi bertahap) |
+| 3 | Admin Kartika | `admin.kartika@pelitabangsa.ac.id` | `admin` | Akun uji registrasi publik -> diubah ke `admin` via phpMyAdmin |
+| 4 | Budi Santoso | `budi.santoso@example.com` | `user` | Akun uji registrasi publik (role standar `user`) |
+| 5 | `<script>alert('XSS')</script> Sari` | `sari.xss@example.com` | `user` | Akun uji ketahanan XSS pada tampilan dashboard & admin |
 
-**21. Route `/lab10_php_oop/kategori/index`**  
-![21_kategori_index](screenshots/21_kategori_index.png)
+*(Catatan: password asli/sementara tidak dicantumkan di README maupun repository.)*
 
-**22. Route `/lab10_php_oop/kategori/tambah`**  
-![22_kategori_tambah](screenshots/22_kategori_tambah.png)
+---
 
-**23. Route `/lab10_php_oop/kategori/ubah?id=1`**  
-![23_kategori_ubah](screenshots/23_kategori_ubah.png)
+## 9. Implementasi Langkah Praktikum & Dokumentasi Hasil
+
+### 9.1 Perluasan `class/Database.php`
+Method lama Praktikum 10 tetap dipertahankan utuh, lalu ditambahkan `findUserByEmail($email)`, `registerUser($nama, $email, $passwordHash)`, dan `getAllUsersForAdmin()` menggunakan *prepared statement*:
+
+```php
+public function findUserByEmail($email)
+{
+    $stmt = $this->conn->prepare(
+        "SELECT id, nama, email, password_hash, role
+         FROM users WHERE email = ? LIMIT 1"
+    );
+    $stmt->bind_param("s", $email);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $user = $result->fetch_assoc();
+    $stmt->close();
+    return $user ?: null;
+}
+
+public function registerUser($nama, $email, $passwordHash)
+{
+    $role = "user";
+    $stmt = $this->conn->prepare(
+        "INSERT INTO users (nama, email, password_hash, role)
+         VALUES (?, ?, ?, ?)"
+    );
+    $stmt->bind_param("ssss", $nama, $email, $passwordHash, $role);
+    $ok = $stmt->execute();
+    $stmt->close();
+    return $ok;
+}
+```
+
+### 9.2 Class `Auth` (`class/Auth.php`)
+```php
+class Auth
+{
+    public static function check()
+    {
+        return isset($_SESSION["user"]);
+    }
+
+    public static function user()
+    {
+        return $_SESSION["user"] ?? null;
+    }
+
+    public static function requireLogin()
+    {
+        if (!self::check()) {
+            $baseUrl = defined("BASE_URL") ? BASE_URL : "/lab10_php_oop";
+            header("Location: " . $baseUrl . "/auth/login");
+            exit;
+        }
+    }
+
+    public static function requireRole($role)
+    {
+        self::requireLogin();
+        if (($_SESSION["user"]["role"] ?? "") !== $role) {
+            http_response_code(403);
+            exit("403 - Anda tidak memiliki hak akses.");
+        }
+    }
+}
+```
+
+### 9.3 Front Controller & Whitelist Routing (`index.php`)
+`session_start()` ditempatkan pada baris eksekusi paling awal, diikuti pemuatan `config.php`, `Database.php`, `Form.php`, dan `Auth.php`. Sebelum `template/header.php` di-*include*, router memeriksa `$protectedRoutes` serta otorisasi `admin/kelola`:
+
+```php
+session_start();
+ob_start();
+// ... require config.php, Database.php, Form.php, Auth.php ...
+
+if (in_array($routeKey, $protectedRoutes, true)) {
+    Auth::requireLogin();
+}
+if ($routeKey === "admin/kelola") {
+    Auth::requireRole("admin");
+}
+```
+
+### 9.4 Modul Registrasi (`module/auth/register.php`)
+Validasi *server-side* memastikan nama tidak kosong, format email valid (`filter_var`), panjang password minimal 8 karakter, konfirmasi password cocok, serta email belum terdaftar. Password di-hash dengan `password_hash($password, PASSWORD_DEFAULT)` dan blok `try/catch` mencatat error via `error_log()`.
+
+```php
+if ($nama === "" || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    $pesan = "Nama dan email yang valid wajib diisi.";
+} elseif (strlen($password) < 8) {
+    $pesan = "Password minimal 8 karakter.";
+} elseif ($password !== $konfirmasi) {
+    $pesan = "Konfirmasi password tidak sama.";
+} else {
+    $db = new Database();
+    if ($db->findUserByEmail($email)) {
+        $pesan = "Email sudah terdaftar.";
+    } else {
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        $db->registerUser($nama, $email, $hash);
+    }
+}
+```
+
+![Form Registrasi](screenshots/05-form-registrasi.png)
+![Registrasi Gagal Validasi Server](screenshots/06-registrasi-gagal-validasi.png)
+![Registrasi Password Pendek](screenshots/07-registrasi-password-pendek.png)
+![Registrasi Email Duplikat](screenshots/08-registrasi-email-duplikat.png)
+![Registrasi Berhasil](screenshots/09-registrasi-berhasil.png)
+![Hash Password di phpMyAdmin](screenshots/10-hash-password-di-phpmyadmin.png)
+
+### 9.5 Modul Login, Dashboard, dan Logout
+Pada `module/auth/login.php`, kredensial diverifikasi menggunakan `password_verify($password, $user["password_hash"])`. Bila cocok, `session_regenerate_id(true)` dijalankan untuk mencegah *session fixation* sebelum menyimpan `id`, `nama`, `email`, dan `role` ke `$_SESSION["user"]`. Pada `module/auth/logout.php`, array `$_SESSION` dikosongkan, cookie sesi dihapus menggunakan `setcookie()`, dan `session_destroy()` dipanggil.
+
+![Login Gagal Pesan Umum](screenshots/11-login-gagal-pesan-umum.png)
+![Login Berhasil dan Dashboard](screenshots/12-login-berhasil-dashboard.png)
+![Refresh Dashboard Tetap Login](screenshots/13-refresh-dashboard-tetap-login.png)
+![Akses Dashboard Tanpa Login Dialihkan](screenshots/14-dashboard-tanpa-login-redirect.png)
+![Logout Lalu Akses Dashboard Ditolak](screenshots/15-logout-lalu-akses-ditolak.png)
+
+### 9.6 Proteksi Route CRUD, Sidebar Dinamis, Halaman Profil, dan Role Admin
+Menu sidebar (`template/sidebar.php`) menyesuaikan status `Auth::check()` dan role pengguna. Route perubahan data (`barang/tambah`, `barang/ubah`, `barang/hapus`, `kategori/tambah`, `kategori/ubah`), `dashboard/index`, `profil/index`, dan `admin/kelola` seluruhnya diperiksa di sisi server.
+
+![Akses Tambah Barang Tanpa Login Redirect](screenshots/16-artikel-tambah-tanpa-login-redirect.png)
+![Menu Sidebar Sebelum Login](screenshots/17-menu-sebelum-login.png)
+![Menu Sidebar Sesudah Login](screenshots/18-menu-sesudah-login.png)
+![Halaman Profil Pengguna](screenshots/19-halaman-profil.png)
+![Set Role Admin via phpMyAdmin](screenshots/20-admin-set-role-phpmyadmin.png)
+![Halaman Kelola Admin Berhasil](screenshots/21-admin-kelola-berhasil.png)
+![Akses Kelola Admin oleh User Ditolak 403](screenshots/22-admin-kelola-user-403.png)
+![CRUD Lama Tetap Berjalan Setelah Login](screenshots/27-crud-lama-masih-berjalan.png)
+
+### 9.7 Pengujian Keamanan & Penanganan 404
+Route yang tidak ada di whitelist dikembalikan sebagai HTTP `404`. Input `' OR '1'='1` tidak berhasil membobol login karena memakai *prepared statement* + `password_verify()`, dan input `<script>alert('XSS')</script> Sari` tampil sebagai teks biasa berkat `htmlspecialchars(..., ENT_QUOTES, "UTF-8")`.
+
+![Route Tidak Terdaftar 404](screenshots/23-route-tidak-terdaftar-404.png)
+![Uji SQL Injection Login Gagal](screenshots/24-uji-sql-injection-login.png)
+![Uji XSS Dashboard Aman](screenshots/25-uji-xss-dashboard.png)
+
+> **Catatan Pemeriksaan Cookie Sesi (`PHPSESSID`):**  
+> Pengujian via Chrome WebDriver membuktikan ID cookie `PHPSESSID` berubah setelah login (`meqkc0tif1j7vjqp1rbpmkpjq1` &rarr; `6s651ondot9ldom84m1af4q3su` dan `3dkjtv1if3u2un2f8vo6d27lsf` &rarr; `h1j6aoaps4hkf86ujaljv542g0`), dan setelah logout pengiriman ulang cookie sesi lama ke `/dashboard/index` tetap ditolak dan dialihkan ke `/auth/login`. *(Screenshot GUI DevTools tidak diambil karena pengujian dijalankan pada lingkungan non-interaktif/headless.)*
+
+---
+
+## 10. Tabel Hasil Pengujian (12 Skenario Modul + Tambahan)
+
+| No. | Skenario | Hasil Diharapkan | Hasil Aktual |
+| :---: | :--- | :--- | :--- |
+| 1 | Akses `/auth/register` | Form registrasi tampil | Form tampil lengkap (Nama, Email, Password, Konfirmasi Password) |
+| 2 | Registrasi data kosong / email tidak valid | Validasi server menolak data | Ditolak server dengan pesan `"Nama dan email yang valid wajib diisi."` |
+| 3 | Password kurang dari 8 karakter | Registrasi ditolak | Ditolak server dengan pesan `"Password minimal 8 karakter."` |
+| 4 | Email sudah digunakan | Pesan `"Email sudah terdaftar."` | Tampil pesan `"Email sudah terdaftar."` |
+| 5 | Registrasi valid | Data tersimpan; `password_hash` berisi hash | Berhasil tersimpan; kolom `password_hash` di phpMyAdmin diawali `$2y$10$...` |
+| 6 | Login password salah | Login ditolak dengan pesan umum | Ditolak dengan pesan `"Email atau password tidak sesuai."` |
+| 7 | Login benar | Session dibuat dan dashboard terbuka | Redirect ke `/dashboard/index`; data sesi pengguna tampil |
+| 8 | Akses dashboard tanpa login | Dialihkan ke halaman login | Redirect ke `/lab10_php_oop/auth/login` |
+| 9 | Refresh dashboard | Status login tetap aktif | Setelah reload, sesi tetap aktif dan data dashboard masih tampil |
+| 10 | Logout lalu akses dashboard | Session berakhir; akses ditolak | Redirect ke `/auth/login`; akses ulang `/dashboard/index` ditolak |
+| 11 | Akses route tak terdaftar | Router menampilkan 404 | Status HTTP `404` dengan pesan `"404 - Modul atau halaman tidak ditemukan"` |
+| 12 | Role `user` vs `admin` pada `admin/kelola` | `user` ditolak 403; `admin` terbuka | Role `user` mendapat HTTP `403`; role `admin` menampilkan tabel 5 pengguna tanpa hash |
+| T1 | Akses `/barang/tambah` & `/barang/ubah?id=1` tanpa login | Dialihkan ke halaman login | Keduanya otomatis dialihkan ke `/lab10_php_oop/auth/login` |
+| T2 | Isi kolom `password_hash` di DB | Bukan password asli | Seluruh baris berisi hash bcrypt `$2y$10$...` |
+| T3 | Input `' OR '1'='1` pada login | Login tidak berhasil | Ditolak dengan pesan `"Email atau password tidak sesuai."` |
+| T4 | Input `<script>alert('XSS')</script>` pada nama | Tampil sebagai teks biasa | Ditampilkan literal di dashboard & kelola admin tanpa eksekusi JS |
+| T5 | Perubahan ID cookie `PHPSESSID` saat login | ID sesi berubah (`session_regenerate_id`) | Terbukti berubah (`meqkc0tif1j7vjqp1rbpmkpjq1` &rarr; `6s651ondot9ldom84m1af4q3su`) |
+| T6 | Pakai ulang cookie sesi setelah logout | Tidak lagi memberi akses | Akses `/dashboard/index` dengan cookie lama diarahkan ke `/auth/login` |
+
+---
+
+## 11. Kendala dan Solusi Selama Pengerjaan
+
+1. **Tabel `users` sudah terisi data lama dari Praktikum 10**  
+   - *Kendala:* Penambahan kolom `password_hash VARCHAR(255) NOT NULL` secara langsung pada tabel yang sudah memiliki 2 baris data tidak sesuai untuk migrasi aman dan indeks `UNIQUE` pada `email` (`uq_users_email`) juga sudah ada.  
+   - *Solusi:* Melakukan migrasi bertahap di `database/migration_users_p11.sql`: menambah `password_hash` sebagai `NULL` terlebih dahulu, mengisi baris lama dengan hasil `password_hash()` PHP (bukan teks biasa), lalu mengubah kolom menjadi `NOT NULL`.
+2. **Input `type="email"` tampil lebih sempit karena cache CSS browser**  
+   - *Kendala:* Pada pengujian awal form login dan registrasi, elemen `<input type="email">` tidak selebar input lainnya karena browser memuat cache `assets/css/style.css` versi Praktikum 10 yang belum mencantumkan selektor `input[type="email"]`.  
+   - *Solusi:* Menambahkan `.oop-form input[type="email"]` pada `assets/css/style.css` dan menambahkan parameter *cache-busting* `?v=11` pada `template/header.php` sehingga tampilan form kembali sejajar.
+3. **Atribut HTML5 memblokir pengujian validasi server-side langsung di browser**  
+   - *Kendala:* Atribut `required`, `type="email"`, dan `minlength="8"` mencegah form dikirim saat diuji dengan input kosong atau password pendek pada klik normal.  
+   - *Solusi:* Menguji validasi nama/email di server dengan input yang lolos HTML5 namun ditolak PHP (`"   "` dan `"a@b"`), serta menguji panjang password `< 8` karakter dengan menghapus atribut `minlength` pada DOM via Selenium WebDriver agar permintaan `POST` benar-benar mencapai server.
+
+---
+
+## 12. Catatan Koreksi Slide vs Modul
+
+Selama implementasi, seluruh kode mengacu pada **Modul Praktikum 11** karena terdapat beberapa perbedaan/kekeliruan pada slide:
+1. **`Auth::requireRole($role)`:** Slide menulis `$_SESSION['user']['role'] === $role` (keliru karena justru menolak role yang sesuai). Implementasi mengikuti modul memakai `!==`.
+2. **`Database::registerUser()`:** Slide memanggil `password_hash()` lagi di dalam `registerUser()`, yang akan menyebabkan *double hashing* bila pemanggil sudah melakukan hash. Implementasi mengikuti modul: `register.php` melakukan `password_hash()` sekali, lalu `registerUser($nama, $email, $passwordHash)` langsung menyimpannya.
+3. **Nama kolom & struktur session:** Slide memakai `$user['hash']` dan `$_SESSION['id']` terpisah; implementasi mengikuti modul memakai kolom `password_hash` dan array terstruktur `$_SESSION["user"] = ["id", "nama", "email", "role"]`.
+4. **URL redirect:** Slide menulis redirect statis `login.php` dan `/dashboard`; implementasi memakai konstanta `BASE_URL` (`/lab10_php_oop`).
+
+### Catatan Keamanan Produksi
+- Pada latihan praktikum ini, route `auth/logout` dipanggil lewat tautan `GET` sesuai modul. Untuk lingkungan **produksi**, proses logout dan setiap aksi pengubah state sebaiknya menggunakan **metode `POST` disertai token CSRF** guna mencegah serangan *Logout CSRF*.
+
+---
+
+## 13. Jawaban 10 Pertanyaan Pemahaman Modul
+
+1. **Apa perbedaan autentikasi dan otorisasi?**  
+   *Autentikasi* adalah proses memverifikasi identitas pengguna (siapa Anda?), misalnya mencocokkan email dan password saat login. *Otorisasi* adalah proses menentukan hak akses atau izin pengguna setelah terverifikasi (apa yang boleh Anda lakukan?), misalnya membatasi `admin/kelola` hanya untuk role `admin`.
+2. **Mengapa password tidak boleh disimpan sebagai teks biasa?**  
+   Jika basis data bocor atau dilihat pihak lain, seluruh password pengguna akan langsung terbaca dan dapat disalahgunakan (termasuk untuk serangan *credential stuffing* pada layanan lain).
+3. **Apa perbedaan `password_hash()` dan `password_verify()`?**  
+   `password_hash()` membuat hash satu arah yang aman lengkap dengan *salt* acak (misalnya algoritma bcrypt `$2y$`) untuk disimpan di database. `password_verify()` memeriksa apakah password teks input pengguna cocok dengan string hash yang tersimpan di database tanpa melakukan dekripsi.
+4. **Apa fungsi `session_start()` dan mengapa dipanggil sebelum output?**  
+   `session_start()` memulai atau melanjutkan sesi PHP di server serta membaca/mengirim header cookie `PHPSESSID`. Ia harus dipanggil sebelum output HTML karena pengiriman header HTTP (`Set-Cookie`) tidak dapat dilakukan setelah isi respons mulai dikirim ke browser.
+5. **Mengapa `session_regenerate_id(true)` dipanggil setelah login?**  
+   Untuk mengganti ID sesi lama dengan ID sesi baru yang aman tepat saat status autentikasi berubah, serta menghapus file sesi lama, sehingga mencegah serangan *session fixation*.
+6. **Data apa yang layak disimpan ke session?**  
+   Data identitas minimum yang dibutuhkan selama sesi aktif dan aman bila dipakai di server, seperti `id`, `nama`, `email`, dan `role`. Password maupun `password_hash` tidak boleh disimpan di session.
+7. **Mengapa route dashboard harus diperiksa di sisi server?**  
+   Karena pengguna dapat langsung mengetik URL `/dashboard/index` di browser atau mengirim permintaan HTTP langsung tanpa melalui menu antarmuka; pemeriksaan di sisi server memastikan akses tetap ditolak jika belum login.
+8. **Apa perbedaan menyembunyikan menu dan membatasi akses route?**  
+   Menyembunyikan menu di `sidebar.php` hanya bersifat kenyamanan antarmuka (*UI/UX*) dan tidak melindungi halaman dari akses URL langsung. Membatasi akses di router/server (`Auth::requireLogin()` dan `Auth::requireRole()`) adalah kontrol keamanan sebenarnya.
+9. **Mengapa role tidak boleh dipilih bebas saat registrasi publik?**  
+   Agar pengguna publik tidak dapat mendaftarkan dirinya sendiri sebagai `admin` dan memperoleh hak akses penuh (*privilege escalation*). Penetapan role khusus harus dikontrol di sisi server atau administrator melalui database.
+10. **Jelaskan alur login hingga dashboard ditampilkan.**  
+    Pengguna mengirim email dan password via `POST` ke `auth/login` &rarr; server mencari pengguna berdasarkan email lewat *prepared statement* `findUserByEmail()` &rarr; server memverifikasi kecocokan password dengan `password_verify()` &rarr; jika valid, `session_regenerate_id(true)` dipanggil dan data user (`id`, `nama`, `email`, `role`) disimpan ke `$_SESSION["user"]` &rarr; server melakukan redirect ke `/dashboard/index` &rarr; front controller mengecek `Auth::requireLogin()` (lolos karena `Auth::check()` bernilai `true`) dan merender `module/dashboard/index.php` dengan *escaping* `htmlspecialchars()`.
