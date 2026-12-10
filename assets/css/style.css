@@ -313,6 +313,7 @@ body {
 }
 
 .oop-form input[type="text"],
+.oop-form input[type="email"],
 .oop-form input[type="password"],
 .oop-form input[type="date"],
 .oop-form input[type="number"],
@@ -414,4 +415,49 @@ body {
     .sidebar {
         width: 100%;
     }
+}
+
+/* Tambahan Praktikum 11: Autentikasi, Dashboard, Profil, dan Admin */
+.auth-switch {
+    margin-top: 14px;
+    font-size: 14px;
+    color: #475569;
+}
+
+.auth-switch a {
+    color: #2563eb;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-switch a:hover {
+    text-decoration: underline;
+}
+
+.info-card {
+    margin-top: 8px;
+    margin-bottom: 18px;
+}
+
+.info-card h3 {
+    font-size: 16px;
+    color: #0f172a;
+    margin-bottom: 8px;
+}
+
+.quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.badge-admin {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.badge-user {
+    background-color: #dbeafe;
+    color: #1e40af;
 }

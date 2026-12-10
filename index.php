@@ -1,13 +1,21 @@
 <?php
 /**
  * Front Controller & Router Aplikasi Modular PHP OOP
- * Praktikum 10 - Pemrograman Web (IFE306)
+ * Praktikum 10 & 11 - Pemrograman Web (IFE306)
  */
-ob_start();
 session_start();
+ob_start();
+
+if (file_exists(__DIR__ . "/config.php")) {
+    require_once __DIR__ . "/config.php";
+}
+if (!defined("BASE_URL")) {
+    define("BASE_URL", "/lab10_php_oop");
+}
 
 require_once __DIR__ . "/class/Database.php";
 require_once __DIR__ . "/class/Form.php";
+require_once __DIR__ . "/class/Auth.php";
 
 /**
  * Escaping output HTML untuk mencegah XSS.
@@ -89,9 +97,27 @@ $routes = [
     "kategori/index"  => __DIR__ . "/module/kategori/index.php",
     "kategori/tambah" => __DIR__ . "/module/kategori/tambah.php",
     "kategori/ubah"   => __DIR__ . "/module/kategori/ubah.php",
+    "auth/register"   => __DIR__ . "/module/auth/register.php",
+    "auth/login"      => __DIR__ . "/module/auth/login.php",
+    "auth/logout"     => __DIR__ . "/module/auth/logout.php",
+    "dashboard/index" => __DIR__ . "/module/dashboard/index.php",
+];
+
+// Daftar route terproteksi yang wajib login
+$protectedRoutes = [
+    "dashboard/index",
+    "barang/tambah",
+    "barang/ubah",
+    "barang/hapus",
+    "kategori/tambah",
+    "kategori/ubah",
 ];
 
 $routeKey = (count($segments) <= 2) ? ($module . "/" . $page) : "";
+
+if (in_array($routeKey, $protectedRoutes, true)) {
+    Auth::requireLogin();
+}
 
 $pageTitleMap = [
     "barang/index"    => "Daftar Data Barang",
@@ -101,6 +127,10 @@ $pageTitleMap = [
     "kategori/index"  => "Daftar Kategori Barang",
     "kategori/tambah" => "Tambah Kategori Barang",
     "kategori/ubah"   => "Ubah Kategori Barang",
+    "auth/register"   => "Registrasi Pengguna",
+    "auth/login"      => "Login Pengguna",
+    "auth/logout"     => "Logout",
+    "dashboard/index" => "Dashboard Pengguna",
 ];
 $pageTitle = $pageTitleMap[$routeKey] ?? "404 - Halaman Tidak Ditemukan";
 
@@ -114,8 +144,8 @@ if (isset($routes[$routeKey])) {
     <div class="error-box">
         <div class="error-code">404</div>
         <h2>404 - Modul atau halaman tidak ditemukan</h2>
-        <p>Alamat route <code>/lab10_php_oop/<?= e(trim($path, "/")) ?></code> tidak terdaftar di whitelist router.</p>
-        <a href="/lab10_php_oop/barang/index" class="btn btn-primary">Kembali ke Daftar Barang</a>
+        <p>Alamat route <code><?= e(BASE_URL . "/" . trim($path, "/")) ?></code> tidak terdaftar di whitelist router.</p>
+        <a href="<?= e(BASE_URL) ?>/barang/index" class="btn btn-primary">Kembali ke Daftar Barang</a>
     </div>
     <?php
 }
