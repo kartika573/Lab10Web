@@ -101,22 +101,29 @@ $routes = [
     "auth/login"      => __DIR__ . "/module/auth/login.php",
     "auth/logout"     => __DIR__ . "/module/auth/logout.php",
     "dashboard/index" => __DIR__ . "/module/dashboard/index.php",
+    "profil/index"    => __DIR__ . "/module/profil/index.php",
+    "admin/kelola"    => __DIR__ . "/module/admin/kelola.php",
 ];
 
 // Daftar route terproteksi yang wajib login
 $protectedRoutes = [
     "dashboard/index",
+    "profil/index",
     "barang/tambah",
     "barang/ubah",
     "barang/hapus",
     "kategori/tambah",
     "kategori/ubah",
+    "admin/kelola",
 ];
 
 $routeKey = (count($segments) <= 2) ? ($module . "/" . $page) : "";
 
 if (in_array($routeKey, $protectedRoutes, true)) {
     Auth::requireLogin();
+}
+if ($routeKey === "admin/kelola") {
+    Auth::requireRole("admin");
 }
 
 $pageTitleMap = [
@@ -131,6 +138,8 @@ $pageTitleMap = [
     "auth/login"      => "Login Pengguna",
     "auth/logout"     => "Logout",
     "dashboard/index" => "Dashboard Pengguna",
+    "profil/index"    => "Profil Pengguna",
+    "admin/kelola"    => "Kelola Pengguna (Admin)",
 ];
 $pageTitle = $pageTitleMap[$routeKey] ?? "404 - Halaman Tidak Ditemukan";
 
