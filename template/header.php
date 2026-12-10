@@ -11,7 +11,7 @@ $judulHalaman = $pageTitle ?? "Aplikasi Inventaris Barang (PHP OOP)";
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($judulHalaman) ?> - Praktikum 11</title>
-    <link rel="stylesheet" href="<?= e($baseUrl) ?>/assets/css/style.css">
+    <link rel="stylesheet" href="<?= e($baseUrl) ?>/assets/css/style.css?v=11">
 </head>
 <body>
 <header class="app-header">
