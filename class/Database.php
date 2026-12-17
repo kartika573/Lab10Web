@@ -226,6 +226,96 @@ class Database
         return $ok;
     }
 
+    /* =================== OPERASI TABEL ARTIKEL =================== */
+
+    /**
+     * Mengambil seluruh data artikel diurutkan berdasarkan ID terbaru (DESC).
+     */
+    public function getAllArticles()
+    {
+        $result = $this->conn->query(
+            "SELECT id, judul, isi
+             FROM artikel
+             ORDER BY id DESC"
+        );
+        $rows = $result->fetch_all(MYSQLI_ASSOC);
+        foreach ($rows as &$row) {
+            $row["id"] = (int) $row["id"];
+        }
+        unset($row);
+        return $rows;
+    }
+
+    /**
+     * Mengambil satu data artikel berdasarkan ID menggunakan prepared statement.
+     */
+    public function getArticleById($id)
+    {
+        $stmt = $this->conn->prepare(
+            "SELECT id, judul, isi
+             FROM artikel
+             WHERE id = ?
+             LIMIT 1"
+        );
+        $idVal = (int) $id;
+        $stmt->bind_param("i", $idVal);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        $row = $result->fetch_assoc();
+        $stmt->close();
+        if (!$row) {
+            return null;
+        }
+        $row["id"] = (int) $row["id"];
+        return $row;
+    }
+
+    /**
+     * Menambahkan artikel baru menggunakan prepared statement dan mengembalikan ID baru.
+     */
+    public function createArticle($judul, $isi)
+    {
+        $stmt = $this->conn->prepare(
+            "INSERT INTO artikel (judul, isi) VALUES (?, ?)"
+        );
+        $stmt->bind_param("ss", $judul, $isi);
+        $ok = $stmt->execute();
+        $insertId = $ok ? (int) $stmt->insert_id : 0;
+        $stmt->close();
+        return $insertId;
+    }
+
+    /**
+     * Memperbarui artikel berdasarkan ID menggunakan prepared statement.
+     */
+    public function updateArticle($id, $judul, $isi)
+    {
+        $stmt = $this->conn->prepare(
+            "UPDATE artikel SET judul = ?, isi = ? WHERE id = ?"
+        );
+        $idVal = (int) $id;
+        $stmt->bind_param("ssi", $judul, $isi, $idVal);
+        $ok = $stmt->execute();
+        $stmt->close();
+        return $ok;
+    }
+
+    /**
+     * Menghapus artikel berdasarkan ID menggunakan prepared statement.
+     */
+    public function deleteArticle($id)
+    {
+        $stmt = $this->conn->prepare(
+            "DELETE FROM artikel WHERE id = ?"
+        );
+        $idVal = (int) $id;
+        $stmt->bind_param("i", $idVal);
+        $ok = $stmt->execute();
+        $affected = $stmt->affected_rows;
+        $stmt->close();
+        return $ok && $affected > 0;
+    }
+
     public function close()
     {
         if ($this->conn) {
