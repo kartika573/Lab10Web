@@ -1,3 +1,227 @@
+# Praktikum 12: Integrasi API dan Web Dinamis (`Lab10Web` / `lab10_php_oop`)
+
+**Mata Kuliah:** Pemrograman Web (IFE306) — Praktikum 12  
+**Program Studi:** Teknik Informatika, Universitas Pelita Bangsa (2026)
+
+### Identitas Mahasiswa
+- **Nama:** Kartika Juliana Sasongko
+- **NIM:** 312310267
+- **Kelas:** TI.25.1D
+- **Repository Project:** [https://github.com/kartika573/Lab10Web](https://github.com/kartika573/Lab10Web) (Branch: `praktikum-12` &rarr; `main`)
+
+---
+
+## 1. Tujuan Praktikum 12
+
+Praktikum 12 melanjutkan base project **Praktikum 10 dan 11 (`lab10_php_oop`)** tanpa merusak modul CRUD barang/kategori maupun autentikasi/role yang sudah ada. Tujuan praktikum meliputi:
+1. Memahami konsep API, REST API, *endpoint*, *request/response* HTTP, dan pertukaran data berformat JSON.
+2. Membangun *endpoint* REST API mandiri (`api/artikel.php`) yang mengembalikan JSON murni dengan status HTTP yang tepat (`200`, `201`, `400`, `401`, `403`, `404`, `405`, `500`).
+3. Mempertahankan enkapsulasi `class Database` menggunakan method publik berbasis MySQLi *prepared statement*.
+4. Mengambil dan mengirim data secara asinkron dari frontend menggunakan **Fetch API** (`assets/js/artikel-api.js`) tanpa memuat ulang halaman (*state* memuat, kosong, error, tambah, ubah, dan hapus).
+5. Menerapkan keamanan API: autentikasi session (`401` JSON), otorisasi role `admin` untuk `DELETE` (`403`), validasi input *server-side*, proteksi `X-CSRF-Token` (`hash_equals`), dan render DOM aman tanpa `innerHTML` (`createElement` + `textContent`).
+
+---
+
+## 2. Struktur File Baru & Diubah (Praktikum 12)
+
+```text
+lab10_php_oop/
+├── api/
+│   └── artikel.php                       [BARU] Endpoint REST API JSON murni (GET/POST/PUT/PATCH/DELETE)
+├── assets/
+│   ├── css/
+│   │   └── style.css                     [DIUBAH] Gaya kartu artikel, alert-info, responsif 390px, [hidden]
+│   └── js/
+│       └── artikel-api.js                [BARU] Fetch API asinkron & DOM aman (tanpa innerHTML)
+├── class/
+│   └── Database.php                      [DIUBAH] Method publik getAllArticles, getArticleById, createArticle, updateArticle, deleteArticle
+├── database/
+│   └── migration_artikel_p12.sql         [BARU] Migrasi tabel artikel & 2 data awal
+├── module/
+│   └── artikel/
+│       └── api-demo.php                  [BARU] Halaman demo Daftar Artikel dari API
+├── screenshots/
+│   └── praktikum12/                      [BARU] Dokumentasi screenshot asli & MANIFEST.md
+├── template/
+│   ├── footer.php                        [DIUBAH] Identitas footer Praktikum 12
+│   ├── header.php                        [DIUBAH] Tambah <meta name="csrf-token"> & cache-busting CSS v=12
+│   └── sidebar.php                       [DIUBAH] Menu navigasi "Artikel (API)"
+├── index.php                             [DIUBAH] Whitelist route artikel/api-demo
+└── README.md                             [DIUBAH] Dokumentasi Praktikum 12
+```
+
+---
+
+## 3. Spesifikasi Endpoint REST API (`api/artikel.php`)
+
+Seluruh respons memakai `Content-Type: application/json; charset=utf-8` dan format seragam:
+```json
+{
+  "success": true,
+  "message": "...",
+  "data": ...
+}
+```
+
+| Method | URL | Auth & CSRF | Request Body (JSON) | Respons Utama | Status HTTP |
+| :--- | :--- | :--- | :--- | :--- | :---: |
+| `GET` | `/api/artikel.php` | Publik | - | Daftar artikel (`id, judul, isi` urut `id DESC`) atau `[]` jika kosong | `200` |
+| `GET` | `/api/artikel.php?id=N` | Publik | - | Satu objek artikel (`400` jika ID invalid, `404` jika tidak ada) | `200`, `400`, `404` |
+| `POST` | `/api/artikel.php` | Login + `X-CSRF-Token` | `{"judul":"...","isi":"..."}` | Artikel baru tersimpan + `id` baru | `201`, `400`, `401`, `403`, `500` |
+| `PUT` | `/api/artikel.php?id=N` | Login + `X-CSRF-Token` | `{"judul":"...","isi":"..."}` | Seluruh field artikel diperbarui | `200`, `400`, `401`, `403`, `404`, `500` |
+| `PATCH` | `/api/artikel.php?id=N` | Login + `X-CSRF-Token` | `{"judul":"..."}` / `{"isi":"..."}` | Sebagian field artikel diperbarui | `200`, `400`, `401`, `403`, `404`, `500` |
+| `DELETE` | `/api/artikel.php?id=N` | Login (`admin`) + `X-CSRF-Token` | - | Artikel terhapus (`403` jika role bukan `admin`) | `200`, `400`, `401`, `403`, `404`, `500` |
+| Lainnya | `/api/artikel.php` | - | - | Header `Allow: GET, POST, PUT, PATCH, DELETE` + pesan error JSON | `405` |
+
+### Contoh Request & Response JSON
+
+**`GET /lab10_php_oop/api/artikel.php` (`200 OK`):**
+```json
+{
+  "success": true,
+  "message": "Daftar artikel berhasil diambil.",
+  "data": [
+    {
+      "id": 2,
+      "judul": "Mengakses Endpoint Secara Asinkron dengan Fetch",
+      "isi": "Fetch API pada JavaScript modern mempermudah pengambilan dan pengiriman data JSON tanpa memuat ulang seluruh halaman web."
+    },
+    {
+      "id": 1,
+      "judul": "Pengenalan REST API dengan PHP",
+      "isi": "REST API memungkinkan pertukaran data antara frontend dan backend menggunakan protokol HTTP dan format JSON yang ringan."
+    }
+  ]
+}
+```
+
+**`POST /lab10_php_oop/api/artikel.php` tanpa login (`401 Unauthorized`):**
+```json
+{
+  "success": false,
+  "message": "Silakan login terlebih dahulu.",
+  "data": null
+}
+```
+
+**`POST /lab10_php_oop/api/artikel.php` data valid (`201 Created`):**
+- Request Header: `Content-Type: application/json`, `X-CSRF-Token: <token_session>`
+- Request Body:
+```json
+{
+  "judul": "[UJI] Integrasi REST API Praktikum 12",
+  "isi": "Artikel ini dikirim menggunakan Fetch API metode POST dalam format JSON dan tersimpan ke MySQL tanpa memuat ulang halaman."
+}
+```
+- Response:
+```json
+{
+  "success": true,
+  "message": "Artikel berhasil ditambahkan.",
+  "data": {
+    "id": 3,
+    "judul": "[UJI] Integrasi REST API Praktikum 12",
+    "isi": "Artikel ini dikirim menggunakan Fetch API metode POST dalam format JSON dan tersimpan ke MySQL tanpa memuat ulang halaman."
+  }
+}
+```
+
+---
+
+## 4. Aturan Autentikasi, Otorisasi, dan Perlindungan CSRF
+
+1. **Autentikasi Berbasis Session (`401` JSON):** Endpoint `POST`, `PUT`, `PATCH`, dan `DELETE` memanggil `session_start()` dan memeriksa `Auth::check()` (`$_SESSION['user']`). Jika belum login, endpoint langsung membalas JSON status `401` (*bukan* redirect HTML ke halaman login).
+2. **Otorisasi Role:**
+   - `GET`: terbuka untuk publik (pengunjung maupun pengguna login).
+   - `POST`, `PUT`, `PATCH`: dapat dijalankan oleh pengguna terautentikasi (`user` maupun `admin`).
+   - `DELETE`: dibatasi **hanya untuk role `admin`**. Pengguna dengan role `user` yang mengirim `DELETE` akan ditolak dengan HTTP `403 Forbidden`.
+3. **Perlindungan CSRF:** Halaman `template/header.php` menyisipkan `<meta name="csrf-token" content="...">` dari `getCsrfToken()`. Seluruh request tulis (`POST`, `PUT`, `PATCH`, `DELETE`) dari `assets/js/artikel-api.js` wajib mengirim header `X-CSRF-Token`, yang diverifikasi di `api/artikel.php` menggunakan `hash_equals()`. Token hilang atau tidak cocok ditolak dengan HTTP `403`.
+4. **Enkapsulasi & Keamanan Query/DOM:** Properti `$conn` pada `class/Database.php` tetap `protected`. Seluruh query memakai MySQLi *prepared statement*, exception database ditangkap dengan `try/catch (Throwable)` (`error_log()` internal dan HTTP `500` pesan umum), serta tampilan frontend memakai `document.createElement` + `textContent` + `replaceChildren` (bebas `innerHTML`).
+
+---
+
+## 5. Cara Menjalankan Praktikum 12
+
+1. Aktifkan **Apache** dan **MySQL** melalui XAMPP Control Panel (`C:\xampp2`).
+2. Pastikan `config.php` mendefinisikan `BASE_URL` (`/lab10_php_oop`) dan koneksi ke database `lab10_oop`.
+3. Jalankan skrip migrasi `database/migration_artikel_p12.sql` di **phpMyAdmin** atau CLI MySQL untuk membuat tabel `artikel` dan 2 data awal.
+4. Uji endpoint API secara langsung di `http://localhost/lab10_php_oop/api/artikel.php`.
+5. Buka halaman frontend dinamis melalui menu **Artikel (API)** atau `http://localhost/lab10_php_oop/artikel/api-demo`.
+
+---
+
+## 6. Akun Uji (Email Saja, Tanpa Password)
+
+| Email | Role | Kegunaan Pengujian |
+| :--- | :---: | :--- |
+| `admin.kartika@pelitabangsa.ac.id` | `admin` | Akun admin utama Praktikum 11 (tersimpan permanen) |
+| `budi.santoso@example.com` | `user` | Akun user standar Praktikum 11 (tersimpan permanen) |
+| `uji.admin.p12@example.com` | `admin` | Akun uji sementara Praktikum 12 (dihapus setelah pengujian selesai) |
+| `uji.user.p12@example.com` | `user` | Akun uji sementara Praktikum 12 untuk uji `403 DELETE` (dihapus setelah pengujian selesai) |
+
+*(Tidak ada password atau kredensial yang disimpan pada README maupun kode sumber.)*
+
+---
+
+## 7. Dokumentasi Screenshot Praktikum 12 (`screenshots/praktikum12/`)
+
+Daftar lengkap beserta catatan URL, waktu, dan status tiap screenshot tersedia di [screenshots/praktikum12/MANIFEST.md](screenshots/praktikum12/MANIFEST.md).
+
+### Kondisi Awal & Endpoint GET
+![Tabel artikel awal di phpMyAdmin](screenshots/praktikum12/03-db-awal.png)
+![Respons JSON endpoint GET api/artikel.php](screenshots/praktikum12/04-get-endpoint-json.png)
+
+### Halaman Demo & State Fetch (Memuat, Daftar, Kosong, Error)
+![Halaman artikel/api-demo memuat daftar artikel](screenshots/praktikum12/06-api-demo-daftar.png)
+![State memuat data](screenshots/praktikum12/07-state-memuat.png)
+![State tabel artikel kosong](screenshots/praktikum12/08-state-kosong.png)
+![State error saat offline](screenshots/praktikum12/09-state-error.png)
+
+### Operasi Tulis (POST, PUT, DELETE) & Validasi
+![Penolakan POST data spasi kosong 400](screenshots/praktikum12/11-post-data-kosong-400.png)
+![POST artikel baru valid 201 Created](screenshots/praktikum12/12-post-valid-201.png)
+![Artikel baru tampil tanpa reload halaman](screenshots/praktikum12/13-artikel-baru-tanpa-reload.png)
+![Verifikasi penambahan data di phpMyAdmin](screenshots/praktikum12/14-db-setelah-post.png)
+![Pembaruan artikel PUT berhasil 200](screenshots/praktikum12/15-put-patch-sukses.png)
+![Penghapusan artikel oleh admin berhasil 200](screenshots/praktikum12/17-delete-sukses.png)
+
+### Otorisasi Role, CSRF, Error 500, Keamanan, Regresi, & Responsif
+![Penolakan DELETE oleh user biasa 403](screenshots/praktikum12/18-delete-user-403.png)
+![Penolakan token CSRF tidak valid 403](screenshots/praktikum12/19-csrf-salah-403.png)
+![Penanganan koneksi database mati 500](screenshots/praktikum12/21-database-mati-500.png)
+![Uji keamanan XSS tampil sebagai teks biasa](screenshots/praktikum12/22-xss-aman.png)
+![Uji keamanan SQL Injection tersimpan sebagai teks murni](screenshots/praktikum12/23-sql-injection-aman.png)
+![Verifikasi CRUD Praktikum 10 tetap berjalan](screenshots/praktikum12/24-crud-p10-tetap-jalan.png)
+![Verifikasi Dashboard Praktikum 11 tetap berjalan](screenshots/praktikum12/25-dashboard-p11-tetap-jalan.png)
+![Kondisi akhir tabel artikel di phpMyAdmin](screenshots/praktikum12/26-db-akhir.png)
+![Tampilan responsif mobile 390px](screenshots/praktikum12/27-tampilan-mobile-390px.png)
+
+### Screenshot yang Perlu Diambil Manual (UI Lokal / DevTools / Postman / Dialog OS)
+| No | Nama File | Keterangan |
+| :---: | :--- | :--- |
+| 01 | `01-struktur-direktori.png` | Tampilan struktur direktori pada Explorer VS Code |
+| 02 | `02-xampp-control.png` | XAMPP Control Panel (Apache dan MySQL status *Running*) |
+| 05 | `05-get-network-tab.png` | DevTools tab Network (Status `200` dan `Content-Type: application/json`) |
+| 10 | `10-post-tanpa-login-401.png` | Pengujian GUI Postman/DevTools untuk `POST` tanpa login (`401` JSON) |
+| 16 | `16-delete-konfirmasi.png` | Dialog `confirm()` browser sebelum menghapus artikel |
+| 20 | `20-method-tidak-didukung-405.png` | Pengujian GUI Postman/DevTools untuk method `OPTIONS`/`HEAD` (`405` + header `Allow`) |
+
+---
+
+## 8. Kendala dan Solusi Selama Pengerjaan
+
+1. **Tombol `Batal Ubah` tetap tampil meski memiliki atribut `hidden`:**
+   - *Kendala:* Pada `assets/css/style.css`, aturan `.btn { display: inline-block; }` menimpa style bawaan browser untuk atribut HTML `[hidden]`, sehingga tombol `Batal Ubah` muncul ketika mode form masih tambah artikel baru.
+   - *Solusi:* Menambahkan aturan `.btn[hidden], [hidden] { display: none !important; }` pada `assets/css/style.css`.
+2. **PowerShell `Set-Content -Encoding UTF8` menambahkan BOM pada JSON uji `curl`:**
+   - *Kendala:* Saat menguji `PATCH` melalui `curl --data-binary`, file JSON yang ditulis PowerShell 5 memakai UTF-8 BOM sehingga `json_decode()` mengembalikan `400 Format body JSON tidak valid`.
+   - *Solusi:* Menulis file JSON uji tanpa BOM (`[System.Text.UTF8Encoding]::new($false)`) saat pengujian CLI dan memvalidasi `json_last_error()` di server.
+3. **Pengujian token CSRF tidak valid langsung dari browser & simulasi jaringan via Selenium CDP:**
+   - *Kendala:* Lingkungan browser terisolasi awal tidak mengizinkan eksekusi skrip inline untuk memanipulasi `<meta name="csrf-token">`, maupun simulasi *throttling*/*offline*.
+   - *Solusi:* Pengujian diotomasi ulang pada Google Chrome asli via Selenium + *Chrome DevTools Protocol* (CDP) untuk menyimulasikan Slow 3G (`07-state-memuat.png`), Offline (`09-state-error.png`), dan perubahan `<meta name="csrf-token">` (`19-csrf-salah-403.png`, terbukti menghasilkan HTTP `403`).
+
+---
+
 # Praktikum 11: Autentikasi dan Manajemen Sesi PHP (`Lab10Web` / `lab10_php_oop`)
 
 **Mata Kuliah:** Pemrograman Web (IFE306) — Praktikum 11  
@@ -6,7 +230,7 @@
 ### Identitas Mahasiswa
 - **Nama:** Kartika Juliana Sasongko
 - **NIM:** 312310267
-- **Kelas:** I251D
+- **Kelas:** TI.25.1D
 - **Repository Project:** [https://github.com/kartika573/Lab10Web](https://github.com/kartika573/Lab10Web) (Branch: `praktikum-11`)
 
 ---
@@ -414,186 +638,3 @@ Selama implementasi, seluruh kode mengacu pada **Modul Praktikum 11** karena ter
    Agar pengguna publik tidak dapat mendaftarkan dirinya sendiri sebagai `admin` dan memperoleh hak akses penuh (*privilege escalation*). Penetapan role khusus harus dikontrol di sisi server atau administrator melalui database.
 10. **Jelaskan alur login hingga dashboard ditampilkan.**  
     Pengguna mengirim email dan password via `POST` ke `auth/login` &rarr; server mencari pengguna berdasarkan email lewat *prepared statement* `findUserByEmail()` &rarr; server memverifikasi kecocokan password dengan `password_verify()` &rarr; jika valid, `session_regenerate_id(true)` dipanggil dan data user (`id`, `nama`, `email`, `role`) disimpan ke `$_SESSION["user"]` &rarr; server melakukan redirect ke `/dashboard/index` &rarr; front controller mengecek `Auth::requireLogin()` (lolos karena `Auth::check()` bernilai `true`) dan merender `module/dashboard/index.php` dengan *escaping* `htmlspecialchars()`.
-
----
-
-# Praktikum 12: Integrasi API dan Web Dinamis (`Lab10Web` / `lab10_php_oop`)
-
-**Mata Kuliah:** Pemrograman Web (IFE306) — Praktikum 12  
-**Program Studi:** Teknik Informatika, Universitas Pelita Bangsa (2026)  
-**Repository Project:** [https://github.com/kartika573/Lab10Web](https://github.com/kartika573/Lab10Web) (Branch: `praktikum-12` &rarr; `main`)
-
----
-
-## 1. Tujuan Praktikum 12
-
-Praktikum 12 melanjutkan base project **Praktikum 10 dan 11 (`lab10_php_oop`)** tanpa merusak modul CRUD barang/kategori maupun autentikasi/role yang sudah ada. Tujuan praktikum meliputi:
-1. Memahami konsep API, REST API, *endpoint*, *request/response* HTTP, dan pertukaran data berformat JSON.
-2. Membangun *endpoint* REST API mandiri (`api/artikel.php`) yang mengembalikan JSON murni dengan status HTTP yang tepat (`200`, `201`, `400`, `401`, `403`, `404`, `405`, `500`).
-3. Mempertahankan enkapsulasi `class Database` menggunakan method publik berbasis MySQLi *prepared statement*.
-4. Mengambil dan mengirim data secara asinkron dari frontend menggunakan **Fetch API** (`assets/js/artikel-api.js`) tanpa memuat ulang halaman (*state* memuat, kosong, error, tambah, ubah, dan hapus).
-5. Menerapkan keamanan API: autentikasi session (`401` JSON), otorisasi role `admin` untuk `DELETE` (`403`), validasi input *server-side*, proteksi `X-CSRF-Token` (`hash_equals`), dan render DOM aman tanpa `innerHTML` (`createElement` + `textContent`).
-
----
-
-## 2. Struktur File Baru & Diubah (Praktikum 12)
-
-```text
-lab10_php_oop/
-├── api/
-│   └── artikel.php                       [BARU] Endpoint REST API JSON murni (GET/POST/PUT/PATCH/DELETE)
-├── assets/
-│   ├── css/
-│   │   └── style.css                     [DIUBAH] Gaya kartu artikel, alert-info, responsif 390px, [hidden]
-│   └── js/
-│       └── artikel-api.js                [BARU] Fetch API asinkron & DOM aman (tanpa innerHTML)
-├── class/
-│   └── Database.php                      [DIUBAH] Method publik getAllArticles, getArticleById, createArticle, updateArticle, deleteArticle
-├── database/
-│   └── migration_artikel_p12.sql         [BARU] Migrasi tabel artikel & 2 data awal
-├── module/
-│   └── artikel/
-│       └── api-demo.php                  [BARU] Halaman demo Daftar Artikel dari API
-├── screenshots/
-│   └── praktikum12/                      [BARU] Dokumentasi screenshot asli & MANIFEST.md
-├── template/
-│   ├── footer.php                        [DIUBAH] Identitas footer Praktikum 12
-│   ├── header.php                        [DIUBAH] Tambah <meta name="csrf-token"> & cache-busting CSS v=12
-│   └── sidebar.php                       [DIUBAH] Menu navigasi "Artikel (API)"
-├── index.php                             [DIUBAH] Whitelist route artikel/api-demo
-└── README.md                             [DIUBAH] Dokumentasi Praktikum 12
-```
-
----
-
-## 3. Spesifikasi Endpoint REST API (`api/artikel.php`)
-
-Seluruh respons memakai `Content-Type: application/json; charset=utf-8` dan format seragam:
-```json
-{
-  "success": true,
-  "message": "...",
-  "data": ...
-}
-```
-
-| Method | URL | Auth & CSRF | Request Body (JSON) | Respons Utama | Status HTTP |
-| :--- | :--- | :--- | :--- | :--- | :---: |
-| `GET` | `/api/artikel.php` | Publik | - | Daftar artikel (`id, judul, isi` urut `id DESC`) atau `[]` jika kosong | `200` |
-| `GET` | `/api/artikel.php?id=N` | Publik | - | Satu objek artikel (`400` jika ID invalid, `404` jika tidak ada) | `200`, `400`, `404` |
-| `POST` | `/api/artikel.php` | Login + `X-CSRF-Token` | `{"judul":"...","isi":"..."}` | Artikel baru tersimpan + `id` baru | `201`, `400`, `401`, `403`, `500` |
-| `PUT` | `/api/artikel.php?id=N` | Login + `X-CSRF-Token` | `{"judul":"...","isi":"..."}` | Seluruh field artikel diperbarui | `200`, `400`, `401`, `403`, `404`, `500` |
-| `PATCH` | `/api/artikel.php?id=N` | Login + `X-CSRF-Token` | `{"judul":"..."}` / `{"isi":"..."}` | Sebagian field artikel diperbarui | `200`, `400`, `401`, `403`, `404`, `500` |
-| `DELETE` | `/api/artikel.php?id=N` | Login (`admin`) + `X-CSRF-Token` | - | Artikel terhapus (`403` jika role bukan `admin`) | `200`, `400`, `401`, `403`, `404`, `500` |
-| Lainnya | `/api/artikel.php` | - | - | Header `Allow: GET, POST, PUT, PATCH, DELETE` + pesan error JSON | `405` |
-
-### Contoh Request & Response JSON
-
-**`GET /lab10_php_oop/api/artikel.php` (`200 OK`):**
-```json
-{
-  "success": true,
-  "message": "Daftar artikel berhasil diambil.",
-  "data": [
-    {
-      "id": 2,
-      "judul": "Mengakses Endpoint Secara Asinkron dengan Fetch",
-      "isi": "Fetch API pada JavaScript modern mempermudah pengambilan dan pengiriman data JSON tanpa memuat ulang seluruh halaman web."
-    },
-    {
-      "id": 1,
-      "judul": "Pengenalan REST API dengan PHP",
-      "isi": "REST API memungkinkan pertukaran data antara frontend dan backend menggunakan protokol HTTP dan format JSON yang ringan."
-    }
-  ]
-}
-```
-
-**`POST /lab10_php_oop/api/artikel.php` tanpa login (`401 Unauthorized`):**
-```json
-{
-  "success": false,
-  "message": "Silakan login terlebih dahulu.",
-  "data": null
-}
-```
-
-**`POST /lab10_php_oop/api/artikel.php` data valid (`201 Created`):**
-- Request Header: `Content-Type: application/json`, `X-CSRF-Token: <token_session>`
-- Request Body:
-```json
-{
-  "judul": "[UJI] Integrasi REST API Praktikum 12",
-  "isi": "Artikel ini dikirim menggunakan Fetch API metode POST dalam format JSON dan tersimpan ke MySQL tanpa memuat ulang halaman."
-}
-```
-- Response:
-```json
-{
-  "success": true,
-  "message": "Artikel berhasil ditambahkan.",
-  "data": {
-    "id": 3,
-    "judul": "[UJI] Integrasi REST API Praktikum 12",
-    "isi": "Artikel ini dikirim menggunakan Fetch API metode POST dalam format JSON dan tersimpan ke MySQL tanpa memuat ulang halaman."
-  }
-}
-```
-
----
-
-## 4. Aturan Autentikasi, Otorisasi, dan Perlindungan CSRF
-
-1. **Autentikasi Berbasis Session (`401` JSON):** Endpoint `POST`, `PUT`, `PATCH`, dan `DELETE` memanggil `session_start()` dan memeriksa `Auth::check()` (`$_SESSION['user']`). Jika belum login, endpoint langsung membalas JSON status `401` (*bukan* redirect HTML ke halaman login).
-2. **Otorisasi Role:**
-   - `GET`: terbuka untuk publik (pengunjung maupun pengguna login).
-   - `POST`, `PUT`, `PATCH`: dapat dijalankan oleh pengguna terautentikasi (`user` maupun `admin`).
-   - `DELETE`: dibatasi **hanya untuk role `admin`**. Pengguna dengan role `user` yang mengirim `DELETE` akan ditolak dengan HTTP `403 Forbidden`.
-3. **Perlindungan CSRF:** Halaman `template/header.php` menyisipkan `<meta name="csrf-token" content="...">` dari `getCsrfToken()`. Seluruh request tulis (`POST`, `PUT`, `PATCH`, `DELETE`) dari `assets/js/artikel-api.js` wajib mengirim header `X-CSRF-Token`, yang diverifikasi di `api/artikel.php` menggunakan `hash_equals()`. Token hilang atau tidak cocok ditolak dengan HTTP `403`.
-4. **Enkapsulasi & Keamanan Query/DOM:** Properti `$conn` pada `class/Database.php` tetap `protected`. Seluruh query memakai MySQLi *prepared statement*, exception database ditangkap dengan `try/catch (Throwable)` (`error_log()` internal dan HTTP `500` pesan umum), serta tampilan frontend memakai `document.createElement` + `textContent` + `replaceChildren` (bebas `innerHTML`).
-
----
-
-## 5. Cara Menjalankan Praktikum 12
-
-1. Aktifkan **Apache** dan **MySQL** melalui XAMPP Control Panel (`C:\xampp2`).
-2. Pastikan `config.php` mendefinisikan `BASE_URL` (`/lab10_php_oop`) dan koneksi ke database `lab10_oop`.
-3. Jalankan skrip migrasi `database/migration_artikel_p12.sql` di **phpMyAdmin** atau CLI MySQL untuk membuat tabel `artikel` dan 2 data awal.
-4. Uji endpoint API secara langsung di `http://localhost/lab10_php_oop/api/artikel.php`.
-5. Buka halaman frontend dinamis melalui menu **Artikel (API)** atau `http://localhost/lab10_php_oop/artikel/api-demo`.
-
----
-
-## 6. Akun Uji (Email Saja, Tanpa Password)
-
-| Email | Role | Kegunaan Pengujian |
-| :--- | :---: | :--- |
-| `admin.kartika@pelitabangsa.ac.id` | `admin` | Akun admin utama Praktikum 11 (tersimpan permanen) |
-| `budi.santoso@example.com` | `user` | Akun user standar Praktikum 11 (tersimpan permanen) |
-| `uji.admin.p12@example.com` | `admin` | Akun uji sementara Praktikum 12 (dihapus setelah pengujian selesai) |
-| `uji.user.p12@example.com` | `user` | Akun uji sementara Praktikum 12 untuk uji `403 DELETE` (dihapus setelah pengujian selesai) |
-
-*(Tidak ada password atau kredensial yang disimpan pada README maupun kode sumber.)*
-
----
-
-## 7. Daftar Screenshot Praktikum 12 (`screenshots/praktikum12/`)
-
-Daftar lengkap beserta catatan URL, waktu, dan status tiap screenshot tersedia di [screenshots/praktikum12/MANIFEST.md](screenshots/praktikum12/MANIFEST.md):
-- **Screenshot Asli Otomatis (21 file):** `03-db-awal.png`, `04-get-endpoint-json.png`, `06-api-demo-daftar.png`, `07-state-memuat.png`, `08-state-kosong.png`, `09-state-error.png`, `11-post-data-kosong-400.png`, `12-post-valid-201.png`, `13-artikel-baru-tanpa-reload.png`, `14-db-setelah-post.png`, `15-put-patch-sukses.png`, `17-delete-sukses.png`, `18-delete-user-403.png`, `19-csrf-salah-403.png`, `21-database-mati-500.png`, `22-xss-aman.png`, `23-sql-injection-aman.png`, `24-crud-p10-tetap-jalan.png`, `25-dashboard-p11-tetap-jalan.png`, `26-db-akhir.png`, `27-tampilan-mobile-390px.png`.
-- **Perlu Diambil Manual (6 file — UI Lokal / DevTools / Postman / Dialog OS):** `01-struktur-direktori.png`, `02-xampp-control.png`, `05-get-network-tab.png`, `10-post-tanpa-login-401.png`, `16-delete-konfirmasi.png`, `20-method-tidak-didukung-405.png`.
-
----
-
-## 8. Kendala dan Solusi Selama Pengerjaan
-
-1. **Tombol `Batal Ubah` tetap tampil meski memiliki atribut `hidden`:**
-   - *Kendala:* Pada `assets/css/style.css`, aturan `.btn { display: inline-block; }` menimpa style bawaan browser untuk atribut HTML `[hidden]`, sehingga tombol `Batal Ubah` muncul ketika mode form masih tambah artikel baru.
-   - *Solusi:* Menambahkan aturan `.btn[hidden], [hidden] { display: none !important; }` pada `assets/css/style.css`.
-2. **PowerShell `Set-Content -Encoding UTF8` menambahkan BOM pada JSON uji `curl`:**
-   - *Kendala:* Saat menguji `PATCH` melalui `curl --data-binary`, file JSON yang ditulis PowerShell 5 memakai UTF-8 BOM sehingga `json_decode()` mengembalikan `400 Format body JSON tidak valid`.
-   - *Solusi:* Menulis file JSON uji tanpa BOM (`[System.Text.UTF8Encoding]::new($false)`) saat pengujian CLI dan memvalidasi `json_last_error()` di server.
-3. **Pengujian token CSRF tidak valid langsung dari browser & simulasi jaringan via Selenium CDP:**
-   - *Kendala:* Lingkungan browser terisolasi awal tidak mengizinkan eksekusi skrip inline untuk memanipulasi `<meta name="csrf-token">`, maupun simulasi *throttling*/*offline*.
-   - *Solusi:* Pengujian diotomasi ulang pada Google Chrome asli via Selenium + *Chrome DevTools Protocol* (CDP) untuk menyimulasikan Slow 3G (`07-state-memuat.png`), Offline (`09-state-error.png`), dan perubahan `<meta name="csrf-token">` (`19-csrf-salah-403.png`, terbukti menghasilkan HTTP `403`).
-
