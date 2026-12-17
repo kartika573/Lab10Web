@@ -103,6 +103,7 @@ $routes = [
     "dashboard/index" => __DIR__ . "/module/dashboard/index.php",
     "profil/index"    => __DIR__ . "/module/profil/index.php",
     "admin/kelola"    => __DIR__ . "/module/admin/kelola.php",
+    "artikel/api-demo" => __DIR__ . "/module/artikel/api-demo.php",
 ];
 
 // Daftar route terproteksi yang wajib login
@@ -140,6 +141,7 @@ $pageTitleMap = [
     "dashboard/index" => "Dashboard Pengguna",
     "profil/index"    => "Profil Pengguna",
     "admin/kelola"    => "Kelola Pengguna (Admin)",
+    "artikel/api-demo" => "Daftar Artikel dari API",
 ];
 $pageTitle = $pageTitleMap[$routeKey] ?? "404 - Halaman Tidak Ditemukan";
 

@@ -10,15 +10,16 @@ $judulHalaman = $pageTitle ?? "Aplikasi Inventaris Barang (PHP OOP)";
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($judulHalaman) ?> - Praktikum 11</title>
-    <link rel="stylesheet" href="<?= e($baseUrl) ?>/assets/css/style.css?v=11">
+    <meta name="csrf-token" content="<?= e(getCsrfToken()) ?>">
+    <title><?= e($judulHalaman) ?> - Praktikum 12</title>
+    <link rel="stylesheet" href="<?= e($baseUrl) ?>/assets/css/style.css?v=12">
 </head>
 <body>
 <header class="app-header">
     <div class="header-inner">
         <div>
             <h1>Aplikasi Modular PHP OOP</h1>
-            <p class="header-subtitle">Praktikum 11 — Autentikasi &amp; Manajemen Sesi PHP (IFE306)</p>
+            <p class="header-subtitle">Praktikum 12 — Integrasi API &amp; Web Dinamis (IFE306)</p>
         </div>
         <div class="header-badge">
             <?php if (class_exists("Auth") && Auth::check()): ?>

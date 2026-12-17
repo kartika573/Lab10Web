@@ -58,4 +58,11 @@ $loggedInUser = Auth::user();
         </a>
     </nav>
 <?php endif; ?>
+
+    <div class="sidebar-title">Menu Artikel (API)</div>
+    <nav>
+        <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, "UTF-8") ?>/artikel/api-demo" class="<?= $currentRoute === 'artikel/api-demo' ? 'active' : '' ?>">
+            Artikel (API)
+        </a>
+    </nav>
 </aside>
