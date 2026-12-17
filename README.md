@@ -580,8 +580,8 @@ Seluruh respons memakai `Content-Type: application/json; charset=utf-8` dan form
 ## 7. Daftar Screenshot Praktikum 12 (`screenshots/praktikum12/`)
 
 Daftar lengkap beserta catatan URL, waktu, dan status tiap screenshot tersedia di [screenshots/praktikum12/MANIFEST.md](screenshots/praktikum12/MANIFEST.md):
-- **Screenshot Asli Otomatis:** `03-db-awal.png`, `04-get-endpoint-json.png`, `06-api-demo-daftar.png`, `08-state-kosong.png`, `11-post-data-kosong-400.png`, `12-post-valid-201.png`, `13-artikel-baru-tanpa-reload.png`, `14-db-setelah-post.png`, `15-put-patch-sukses.png`, `17-delete-sukses.png`, `18-delete-user-403.png`, `22-xss-aman.png`, `23-sql-injection-aman.png`, `24-crud-p10-tetap-jalan.png`, `25-dashboard-p11-tetap-jalan.png`, `26-db-akhir.png`, `27-tampilan-mobile-390px.png`.
-- **Perlu Diambil Manual (UI Lokal / DevTools / XAMPP):** `01-struktur-direktori.png`, `02-xampp-control.png`, `05-get-network-tab.png`, `07-state-memuat.png`, `09-state-error.png`, `10-post-tanpa-login-401.png`, `16-delete-konfirmasi.png`, `19-csrf-salah-403.png`, `20-method-tidak-didukung-405.png`, `21-database-mati-500.png`.
+- **Screenshot Asli Otomatis (21 file):** `03-db-awal.png`, `04-get-endpoint-json.png`, `06-api-demo-daftar.png`, `07-state-memuat.png`, `08-state-kosong.png`, `09-state-error.png`, `11-post-data-kosong-400.png`, `12-post-valid-201.png`, `13-artikel-baru-tanpa-reload.png`, `14-db-setelah-post.png`, `15-put-patch-sukses.png`, `17-delete-sukses.png`, `18-delete-user-403.png`, `19-csrf-salah-403.png`, `21-database-mati-500.png`, `22-xss-aman.png`, `23-sql-injection-aman.png`, `24-crud-p10-tetap-jalan.png`, `25-dashboard-p11-tetap-jalan.png`, `26-db-akhir.png`, `27-tampilan-mobile-390px.png`.
+- **Perlu Diambil Manual (6 file — UI Lokal / DevTools / Postman / Dialog OS):** `01-struktur-direktori.png`, `02-xampp-control.png`, `05-get-network-tab.png`, `10-post-tanpa-login-401.png`, `16-delete-konfirmasi.png`, `20-method-tidak-didukung-405.png`.
 
 ---
 
@@ -593,7 +593,7 @@ Daftar lengkap beserta catatan URL, waktu, dan status tiap screenshot tersedia d
 2. **PowerShell `Set-Content -Encoding UTF8` menambahkan BOM pada JSON uji `curl`:**
    - *Kendala:* Saat menguji `PATCH` melalui `curl --data-binary`, file JSON yang ditulis PowerShell 5 memakai UTF-8 BOM sehingga `json_decode()` mengembalikan `400 Format body JSON tidak valid`.
    - *Solusi:* Menulis file JSON uji tanpa BOM (`[System.Text.UTF8Encoding]::new($false)`) saat pengujian CLI dan memvalidasi `json_last_error()` di server.
-3. **Browser subagent tidak dapat memodifikasi DOM `<meta name="csrf-token">` langsung untuk simulasi CSRF salah:**
-   - *Kendala:* Lingkungan browser terisolasi tidak mengizinkan eksekusi skrip inline untuk memanipulasi `<meta name="csrf-token">`.
-   - *Solusi:* Skenario penolakan CSRF tidak valid (`403`) diverifikasi secara nyata menggunakan `curl` dengan cookie sesi aktif dan header `X-CSRF-Token: token-palsu`, dan ditandai manual untuk tangkapan layar GUI DevTools.
+3. **Pengujian token CSRF tidak valid langsung dari browser & simulasi jaringan via Selenium CDP:**
+   - *Kendala:* Lingkungan browser terisolasi awal tidak mengizinkan eksekusi skrip inline untuk memanipulasi `<meta name="csrf-token">`, maupun simulasi *throttling*/*offline*.
+   - *Solusi:* Pengujian diotomasi ulang pada Google Chrome asli via Selenium + *Chrome DevTools Protocol* (CDP) untuk menyimulasikan Slow 3G (`07-state-memuat.png`), Offline (`09-state-error.png`), dan perubahan `<meta name="csrf-token">` (`19-csrf-salah-403.png`, terbukti menghasilkan HTTP `403`).
 
