@@ -168,6 +168,7 @@ Seluruh respons memakai `Content-Type: application/json; charset=utf-8` dan form
 Daftar lengkap beserta catatan URL, waktu, dan status tiap screenshot tersedia di [screenshots/praktikum12/MANIFEST.md](screenshots/praktikum12/MANIFEST.md).
 
 ### Kondisi Awal & Endpoint GET
+![XAMPP Control Panel dengan Apache dan MySQL aktif](screenshots/praktikum12/02-xampp-control.png)
 ![Tabel artikel awal di phpMyAdmin](screenshots/praktikum12/03-db-awal.png)
 ![Respons JSON endpoint GET api/artikel.php](screenshots/praktikum12/04-get-endpoint-json.png)
 
@@ -200,7 +201,6 @@ Daftar lengkap beserta catatan URL, waktu, dan status tiap screenshot tersedia d
 | No | Nama File | Keterangan |
 | :---: | :--- | :--- |
 | 01 | `01-struktur-direktori.png` | Tampilan struktur direktori pada Explorer VS Code |
-| 02 | `02-xampp-control.png` | XAMPP Control Panel (Apache dan MySQL status *Running*) |
 | 05 | `05-get-network-tab.png` | DevTools tab Network (Status `200` dan `Content-Type: application/json`) |
 | 10 | `10-post-tanpa-login-401.png` | Pengujian GUI Postman/DevTools untuk `POST` tanpa login (`401` JSON) |
 | 16 | `16-delete-konfirmasi.png` | Dialog `confirm()` browser sebelum menghapus artikel |

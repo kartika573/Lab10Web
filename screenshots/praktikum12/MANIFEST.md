@@ -8,7 +8,7 @@
 | No | Nama File | Status | URL / Target | Skenario & Hasil Nyata |
 | :---: | :--- | :---: | :--- | :--- |
 | 01 | `01-struktur-direktori.png` | **PERLU DIAMBIL MANUAL** | Explorer VS Code | Menampilkan struktur direktori `api/`, `assets/js/`, `module/artikel/`, `database/` |
-| 02 | `02-xampp-control.png` | **PERLU DIAMBIL MANUAL** | XAMPP Control Panel (`C:\xampp2`) | Menampilkan Apache dan MySQL berstatus *Running* |
+| 02 | `02-xampp-control.png` | ASLI | XAMPP Control Panel (`C:\xampp2`) | Menampilkan Apache dan MySQL berstatus *Running* |
 | 03 | `03-db-awal.png` | ASLI | `http://localhost/phpmyadmin/index.php?route=/sql&db=lab10_oop&table=artikel` | Tabel `artikel` berisi 2 data awal sebelum pengujian |
 | 04 | `04-get-endpoint-json.png` | ASLI | `http://localhost/lab10_php_oop/api/artikel.php` | Respons JSON murni HTTP `200 OK` (`success: true`, 2 artikel urut `id DESC`) |
 | 05 | `05-get-network-tab.png` | **PERLU DIAMBIL MANUAL** | DevTools -> Network (`artikel/api-demo`) | Menampilkan status `200` dan header `Content-Type: application/json; charset=utf-8` |
