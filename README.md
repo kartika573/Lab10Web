@@ -76,7 +76,7 @@ Nilai diambil dari audit Lighthouse 13.9.1 mode seluler di localhost (tanpa meng
 
 ## Usability
 
-Observasi kepada tiga responden belum dilakukan. Lembar isiannya ada di `laporan/Lembar_Usability_Lab13.xlsx`.
+Lima responden menyelesaikan semua tugas (25 dari 25) dengan rata-rata waktu total 113,8 detik. Rata-rata kuesioner 5,00 dari skala 5 dan tidak ada kendala yang dilaporkan. Responden adalah teman saya sendiri, jadi hasilnya tidak mewakili semua pengguna. Datanya ada di `laporan/Lembar_Usability_Lab13.xlsx`.
 
 ## Dokumen
 
