@@ -316,6 +316,46 @@ class Database
         return $ok && $affected > 0;
     }
 
+    /**
+     * Menghitung artikel yang judulnya cocok dengan kata kunci (Praktikum 13).
+     */
+    public function countArticles($keyword)
+    {
+        $like = "%" . $keyword . "%";
+        $stmt = $this->conn->prepare(
+            "SELECT COUNT(*) AS total FROM artikel WHERE judul LIKE ?"
+        );
+        $stmt->bind_param("s", $like);
+        $stmt->execute();
+        $total = (int) $stmt->get_result()->fetch_assoc()["total"];
+        $stmt->close();
+        return $total;
+    }
+
+    /**
+     * Mengambil satu halaman artikel dengan LIMIT dan OFFSET (Praktikum 13).
+     */
+    public function searchArticles($keyword, $limit, $offset)
+    {
+        $like = "%" . $keyword . "%";
+        $stmt = $this->conn->prepare(
+            "SELECT id, judul, isi, created_at
+             FROM artikel
+             WHERE judul LIKE ?
+             ORDER BY id DESC
+             LIMIT ? OFFSET ?"
+        );
+        $stmt->bind_param("sii", $like, $limit, $offset);
+        $stmt->execute();
+        $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $stmt->close();
+        foreach ($rows as &$row) {
+            $row["id"] = (int) $row["id"];
+        }
+        unset($row);
+        return $rows;
+    }
+
     public function close()
     {
         if ($this->conn) {

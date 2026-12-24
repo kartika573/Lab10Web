@@ -90,6 +90,7 @@ $page   = $segments[1] ?? "index";
 
 // Whitelist route yang diizinkan (tidak membentuk path file langsung dari URL)
 $routes = [
+    "artikel/index"   => __DIR__ . "/module/artikel/index.php",
     "barang/index"    => __DIR__ . "/module/barang/index.php",
     "barang/tambah"   => __DIR__ . "/module/barang/tambah.php",
     "barang/ubah"     => __DIR__ . "/module/barang/ubah.php",
@@ -128,6 +129,7 @@ if ($routeKey === "admin/kelola") {
 }
 
 $pageTitleMap = [
+    "artikel/index"   => "Daftar Artikel",
     "barang/index"    => "Daftar Data Barang",
     "barang/tambah"   => "Tambah Data Barang",
     "barang/ubah"     => "Ubah Data Barang",

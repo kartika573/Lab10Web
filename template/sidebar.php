@@ -61,6 +61,9 @@ $loggedInUser = Auth::user();
 
     <div class="sidebar-title">Menu Artikel (API)</div>
     <nav>
+        <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, "UTF-8") ?>/artikel/index" class="<?= $currentRoute === 'artikel/index' ? 'active' : '' ?>">
+            Daftar Artikel
+        </a>
         <a href="<?= htmlspecialchars($baseUrl, ENT_QUOTES, "UTF-8") ?>/artikel/api-demo" class="<?= $currentRoute === 'artikel/api-demo' ? 'active' : '' ?>">
             Artikel (API)
         </a>
