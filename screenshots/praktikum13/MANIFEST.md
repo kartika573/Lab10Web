@@ -1,0 +1,63 @@
+# Manifest Screenshot Praktikum 13
+
+- **Waktu:** 24 Desember 2026, 12.21 sampai 12.40 WIB
+- **Lingkungan:** Ubuntu 24.04.5, Apache 2.4.58, PHP 8.3.6, MariaDB 10.11.14, Google Chrome for Testing 159 (bukan XAMPP)
+- **Ukuran:** jendela Chrome 1366 x 768 dengan zoom 100%, kecuali `kt16-*` yang memakai lebar 390 px dan 768 px
+- **Data uji:** 23 artikel dan 2 akun berlabel `[UJI]`, sudah dihapus setelah pengujian
+- **Keaslian:** semua gambar diambil dari aplikasi yang berjalan dan tidak diedit
+
+| No | File | Isi |
+| :---: | :--- | :--- |
+| 01 | `aj01-halaman-1.png` | Halaman pertama daftar artikel |
+| 02 | `aj02-halaman-2.png` | Halaman kedua |
+| 03 | `aj04-pencarian-cocok.png` | Pencarian yang cocok |
+| 04 | `aj05-tidak-ditemukan.png` | Pencarian tanpa hasil |
+| 05 | `aj08-server-berhenti.png` | Apache dihentikan |
+| 06 | `aj09-network-headers.png` | Request Fetch pada tab Network |
+| 07 | `aj09-network-response.png` | Respons JSON pada tab Network |
+| 08 | `kt01-tabel-kosong.png` | Tabel artikel kosong |
+| 09 | `kt02-cari-persen.png` | Kata kunci % setelah perbaikan |
+| 10 | `kt05-tag-html.png` | Tag HTML tampil sebagai teks |
+| 11 | `kt06-halaman-99.png` | page=99 setelah perbaikan |
+| 12 | `kt09-balapan-respons.png` | Pencarian berurutan setelah perbaikan |
+| 13 | `kt10-fokus-keyboard.png` | Fokus keyboard pada nomor halaman |
+| 14 | `kt11-skeleton.png` | Skeleton saat jaringan diperlambat |
+| 15 | `kt12-database-mati-500.png` | Database dihentikan, status 500 |
+| 16 | `kt14-kata-kunci-bertahan.png` | Kata kunci bertahan saat pindah halaman |
+| 17 | `kt16-responsif-390-bawah.png` | Lebar 390 px, bagian bawah |
+| 18 | `kt16-responsif-390.png` | Lebar 390 px |
+| 19 | `kt16-responsif-768.png` | Lebar 768 px |
+| 20 | `lighthouse-artikel-sebelum.png` | Lighthouse artikel versi modul |
+| 21 | `lighthouse-artikel-sesudah.png` | Lighthouse artikel versi akhir |
+| 22 | `lighthouse-login-sebelum.png` | Lighthouse login versi awal |
+| 23 | `lighthouse-login-sesudah.png` | Lighthouse login versi akhir |
+| 24 | `perf-network-artikel-sebelum.png` | Network artikel sebelum optimasi |
+| 25 | `perf-network-artikel-sesudah.png` | Network artikel sesudah optimasi |
+| 26 | `perf-network-login-sebelum.png` | Network login sebelum optimasi |
+| 27 | `perf-network-login-sesudah.png` | Network login sesudah optimasi |
+| 28 | `rg07-api-demo-admin.png` | API demo Praktikum 12 setelah perubahan |
+| 29 | `sebelum-daftar-artikel.png` | Halaman artikel versi modul, sebelum dirancang ulang |
+| 30 | `tc01-login-berhasil.png` | Login valid |
+| 31 | `tc02-login-password-salah.png` | Login dengan password salah |
+| 32 | `tc03-dashboard-tanpa-login.png` | Dashboard tanpa login diarahkan ke login |
+| 33 | `tc04-back-setelah-logout.png` | Tombol Back setelah logout |
+| 34 | `tc05-form-kosong.png` | Validasi form kosong di server |
+| 35 | `tc06-tambah-barang.png` | Tambah barang uji |
+| 36 | `tc07-ubah-barang.png` | Ubah barang uji |
+| 37 | `tc08-hapus-barang.png` | Barang uji terhapus |
+| 38 | `tc08-konfirmasi-hapus.png` | Dialog konfirmasi hapus |
+| 39 | `tc09-api-berhasil.png` | GET artikel id=1, status 200 |
+| 40 | `tc10-api-gagal.png` | GET artikel id=999999, status 404 |
+| 41 | `tc11-user-buka-admin-403.png` | Halaman admin dibuka oleh user, status 403 |
+| 42 | `temuan1-sebelum.png` | Sebelum perbaikan: kata kunci % menampilkan 25 data |
+| 43 | `temuan2-sebelum.png` | Sebelum perbaikan: page=99 mengembalikan data kosong |
+| 44 | `temuan3-sebelum.png` | Sebelum perbaikan: input git, daftar berisi hasil css |
+
+## Perlu diambil manual
+
+| Isi | Tempat |
+| :--- | :--- |
+| Apache dan MySQL berstatus Running | XAMPP Control Panel |
+| Tabel `artikel` berisi 25 data | phpMyAdmin, setelah menjalankan `database/seed_uji_p13.sql` |
+| Struktur folder proyek | VS Code |
+| Branch `praktikum-13` dan `main` | GitHub, setelah push |
