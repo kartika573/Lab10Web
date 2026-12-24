@@ -1,7 +1,7 @@
 # Manifest Screenshot Praktikum 13
 
-- **Waktu:** 24 Desember 2026, 12.21 sampai 12.40 WIB
-- **Lingkungan:** Ubuntu 24.04.5, Apache 2.4.58, PHP 8.3.6, MariaDB 10.11.14, Google Chrome for Testing 159 (bukan XAMPP)
+- **Waktu:** 24 Desember 2026, pukul 13.15 sampai 13.26 WIB
+- **Lingkungan:** Windows 11 Home Single Language (Build 26300), XAMPP (`C:\xampp2`, Apache 2.4.58 Win64, PHP 8.2.12, MariaDB 10.4.32), Google Chrome 131.0.6778.70
 - **Ukuran:** jendela Chrome 1366 x 768 dengan zoom 100%, kecuali `kt16-*` yang memakai lebar 390 px dan 768 px
 - **Data uji:** 23 artikel dan 2 akun berlabel `[UJI]`, sudah dihapus setelah pengujian
 - **Keaslian:** semua gambar diambil dari aplikasi yang berjalan dan tidak diedit
@@ -52,12 +52,12 @@
 | 42 | `temuan1-sebelum.png` | Sebelum perbaikan: kata kunci % menampilkan 25 data |
 | 43 | `temuan2-sebelum.png` | Sebelum perbaikan: page=99 mengembalikan data kosong |
 | 44 | `temuan3-sebelum.png` | Sebelum perbaikan: input git, daftar berisi hasil css |
+| 45 | `phpmyadmin-25-artikel.png` | Tabel `artikel` di phpMyAdmin berisi 25 data (2 awal + 23 `[UJI]`) |
 
 ## Perlu diambil manual
 
 | Isi | Tempat |
 | :--- | :--- |
 | Apache dan MySQL berstatus Running | XAMPP Control Panel |
-| Tabel `artikel` berisi 25 data | phpMyAdmin, setelah menjalankan `database/seed_uji_p13.sql` |
 | Struktur folder proyek | VS Code |
 | Branch `praktikum-13` dan `main` | GitHub, setelah push |

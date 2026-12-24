@@ -45,7 +45,7 @@ Halaman di luar rentang diarahkan ke halaman terakhir. Nilai `page` yang tidak v
 
 ## Hasil pengujian
 
-Pengujian dijalankan pada 24 Desember 2026 di Ubuntu 24.04 dengan Apache, PHP 8.3, dan MariaDB, bukan di XAMPP.
+Pengujian dijalankan pada 24 Desember 2026 di Windows 11 menggunakan XAMPP (`C:\xampp2`, Apache 2.4.58 Win64, PHP 8.2.12, MariaDB 10.4.32) dan Google Chrome 131 pada alamat `http://localhost/lab10_php_oop`.
 
 | Kelompok | Jumlah | Hasil akhir |
 | :--- | :---: | :---: |
@@ -54,7 +54,7 @@ Pengujian dijalankan pada 24 Desember 2026 di Ubuntu 24.04 dengan Apache, PHP 8.
 | Kasus khusus (KT) | 16 | PASS |
 | Regresi Praktikum 10 sampai 12 (RG) | 8 | PASS |
 
-Lima kasus khusus gagal pada versi awal, lalu lulus setelah diperbaiki.
+Lima kasus khusus sempat berstatus FAIL pada versi awal, lalu lulus setelah diperbaiki.
 
 ## Masalah yang diperbaiki
 
@@ -62,19 +62,17 @@ Lima kasus khusus gagal pada versi awal, lalu lulus setelah diperbaiki.
 2. Halaman di luar rentang mengembalikan data kosong.
 3. Hasil pencarian lama dapat menimpa hasil terbaru.
 4. Parameter `q[]` menyebabkan status 500.
-5. Isi halaman bergeser saat data tiba.
+5. Isi halaman bergeser saat data tiba (CLS).
 6. Ikon aplikasi menghasilkan status 404.
 
 ## Performa
 
-| Halaman | Transfer sebelum | Transfer sesudah | Skor Performance |
-| :--- | :---: | :---: | :---: |
-| Login | 13,5 kB | 6,2 kB | 100 tetap 100 |
-| Daftar artikel | 36,8 kB | 15,7 kB | 100 tetap 100 |
+| Halaman | Transfer sebelum gzip | Transfer sesudah gzip | Penurunan | Skor Performance |
+| :--- | :---: | :---: | :---: | :---: |
+| Login (`/auth/login`) | 14,31 kB | 6,38 kB | -55,4% | 98 → 100 |
+| Daftar artikel (`/artikel/index`) | 38,59 kB | 16,05 kB | -58,4% | 82 → 95 (median) |
 
-Nilai diambil dari median lima audit Lighthouse mode seluler di localhost.
-
-Di XAMPP, kompresi baru aktif jika baris `LoadModule deflate_module` dan `LoadModule filter_module` pada `apache/conf/httpd.conf` tidak diawali tanda `#`. Tanpa modul itu aplikasi tetap berjalan, hanya ukurannya tidak berkurang.
+Nilai diambil dari audit Lighthouse 13.9.1 mode seluler di localhost (tanpa menghitung favicon; skor Accessibility 100 dan CLS 0 pada kedua halaman). Modul `deflate_module` dan `filter_module` di `C:\xampp2\apache\conf\httpd.conf` sudah diaktifkan sehingga kompresi gzip dan `Cache-Control` 7 hari berjalan langsung di Apache XAMPP.
 
 ## Usability
 
