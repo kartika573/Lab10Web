@@ -26,6 +26,17 @@ function e($value)
 }
 
 /**
+ * Membuat alamat aset dengan versi dari waktu perubahan file.
+ * Cache browser aman dipakai lama karena alamat ikut berubah saat file diubah.
+ */
+function assetUrl($path)
+{
+    $file = __DIR__ . "/assets/" . $path;
+    $version = is_file($file) ? filemtime($file) : 0;
+    return BASE_URL . "/assets/" . $path . "?v=" . $version;
+}
+
+/**
  * Format angka ke mata uang Rupiah.
  */
 function formatRupiah($angka)

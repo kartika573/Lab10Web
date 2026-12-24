@@ -56,4 +56,4 @@ $baseUrl = defined("BASE_URL") ? BASE_URL : "/lab10_php_oop";
     <noscript><p class="alert alert-info">Aktifkan JavaScript untuk memuat daftar artikel.</p></noscript>
 </section>
 
-<script src="<?= e($baseUrl) ?>/assets/js/artikel-list.js?v=13" defer></script>
+<script src="<?= e(assetUrl("js/artikel-list.js")) ?>" defer></script>

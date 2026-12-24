@@ -12,10 +12,10 @@ $judulHalaman = $pageTitle ?? "Aplikasi Inventaris Barang (PHP OOP)";
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="<?= e(getCsrfToken()) ?>">
     <title><?= e($judulHalaman) ?> - Praktikum 13</title>
-    <link rel="stylesheet" href="<?= e($baseUrl) ?>/assets/css/style.css?v=12">
-    <link rel="icon" type="image/svg+xml" href="<?= e($baseUrl) ?>/assets/favicon.svg">
+    <link rel="stylesheet" href="<?= e(assetUrl("css/style.css")) ?>">
+    <link rel="icon" type="image/svg+xml" href="<?= e(assetUrl("favicon.svg")) ?>">
     <?php if (($routeKey ?? "") === "artikel/index"): ?>
-        <link rel="stylesheet" href="<?= e($baseUrl) ?>/assets/css/artikel-list.css?v=13">
+        <link rel="stylesheet" href="<?= e(assetUrl("css/artikel-list.css")) ?>">
     <?php endif; ?>
 </head>
 <body>

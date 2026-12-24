@@ -81,4 +81,4 @@ $userRole = $authUser["role"] ?? "";
     Memuat data...
 </div>
 
-<script src="<?= e($baseUrl) ?>/assets/js/artikel-api.js?v=12" defer></script>
+<script src="<?= e(assetUrl("js/artikel-api.js")) ?>" defer></script>

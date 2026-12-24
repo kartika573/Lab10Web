@@ -6,3 +6,18 @@
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^(.*)$ index.php/$1 [QSA,L]
 </IfModule>
+
+# Praktikum 13: kompresi aset teks dan respons JSON
+# HTML tidak ikut dikompres karena memuat token CSRF.
+<IfModule mod_deflate.c>
+    <IfModule mod_filter.c>
+        AddOutputFilterByType DEFLATE text/css text/javascript application/javascript application/json image/svg+xml
+    </IfModule>
+</IfModule>
+
+# Praktikum 13: cache aset selama 7 hari
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|svg|jpe?g|png|webp)$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+</IfModule>
