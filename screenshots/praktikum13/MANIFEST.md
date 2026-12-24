@@ -1,6 +1,6 @@
 # Manifest Screenshot Praktikum 13
 
-- **Waktu:** 24 Desember 2026 — sesi awal **12.20–12.40 WIB** (screenshot `aj*`, `kt*`, `tc*`, `rg*`, `perf-network*`, `temuan*`, `sebelum-*`; sebagian respons JSON menampilkan `created_at` `12:20–12:21 WIB`) dan sesi verifikasi/audit XAMPP **13.09–13.29 WIB** (`lighthouse-*.png` dan `phpmyadmin-25-artikel.png` dengan `created_at` `13:09:16 WIB`).
+- **Waktu:** 24 Desember 2026 — sesi awal **12.20–12.40 WIB** di lingkungan uji terpisah (screenshot `aj*`, `kt*`, `tc*`, `rg*`, `perf-network*`, `temuan*`, `sebelum-*`; sebagian respons JSON menampilkan `created_at` `12:20–12:21 WIB`) dan sesi verifikasi/audit XAMPP **13.09–13.29 WIB** (`lighthouse-*.png` dan `phpmyadmin-25-artikel.png` dengan `created_at` `13:09:16 WIB`).
 - **Lingkungan:** Windows 11 Home Single Language (Build 26300), XAMPP (`C:\xampp2`, Apache 2.4.58 Win64, PHP 8.2.12, MariaDB 10.4.32), Google Chrome 131.0.6778.70
 - **Ukuran:** jendela Chrome 1366 x 768 dengan zoom 100%, kecuali `kt16-*` yang memakai lebar 390 px dan 768 px
 - **Data uji:** 23 artikel dan 2 akun berlabel `[UJI]`, sudah dihapus setelah pengujian
