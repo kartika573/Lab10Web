@@ -326,11 +326,15 @@
     }
 
     .katalog-kartu {
-        min-height: 160px;
+        min-height: 136px;
     }
 }
 
 @media (max-width: 480px) {
+    .katalog-kartu {
+        min-height: 160px;
+    }
+
     .katalog-laci {
         margin-inline: -14px;
         padding: 12px;
