@@ -11,15 +11,19 @@ $judulHalaman = $pageTitle ?? "Aplikasi Inventaris Barang (PHP OOP)";
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="<?= e(getCsrfToken()) ?>">
-    <title><?= e($judulHalaman) ?> - Praktikum 12</title>
-    <link rel="stylesheet" href="<?= e($baseUrl) ?>/assets/css/style.css?v=12">
+    <title><?= e($judulHalaman) ?> - Praktikum 13</title>
+    <link rel="stylesheet" href="<?= e(assetUrl("css/style.css")) ?>">
+    <link rel="icon" type="image/svg+xml" href="<?= e(assetUrl("favicon.svg")) ?>">
+    <?php if (($routeKey ?? "") === "artikel/index"): ?>
+        <link rel="stylesheet" href="<?= e(assetUrl("css/artikel-list.css")) ?>">
+    <?php endif; ?>
 </head>
 <body>
 <header class="app-header">
     <div class="header-inner">
         <div>
             <h1>Aplikasi Modular PHP OOP</h1>
-            <p class="header-subtitle">Praktikum 12 — Integrasi API &amp; Web Dinamis (IFE306)</p>
+            <p class="header-subtitle">Praktikum 13: Testing dan Evaluasi Aplikasi Web (IFE306)</p>
         </div>
         <div class="header-badge">
             <?php if (class_exists("Auth") && Auth::check()): ?>

@@ -26,6 +26,17 @@ function e($value)
 }
 
 /**
+ * Membuat alamat aset dengan versi dari waktu perubahan file.
+ * Cache browser aman dipakai lama karena alamat ikut berubah saat file diubah.
+ */
+function assetUrl($path)
+{
+    $file = __DIR__ . "/assets/" . $path;
+    $version = is_file($file) ? filemtime($file) : 0;
+    return BASE_URL . "/assets/" . $path . "?v=" . $version;
+}
+
+/**
  * Format angka ke mata uang Rupiah.
  */
 function formatRupiah($angka)
@@ -90,6 +101,7 @@ $page   = $segments[1] ?? "index";
 
 // Whitelist route yang diizinkan (tidak membentuk path file langsung dari URL)
 $routes = [
+    "artikel/index"   => __DIR__ . "/module/artikel/index.php",
     "barang/index"    => __DIR__ . "/module/barang/index.php",
     "barang/tambah"   => __DIR__ . "/module/barang/tambah.php",
     "barang/ubah"     => __DIR__ . "/module/barang/ubah.php",
@@ -128,6 +140,7 @@ if ($routeKey === "admin/kelola") {
 }
 
 $pageTitleMap = [
+    "artikel/index"   => "Daftar Artikel",
     "barang/index"    => "Daftar Data Barang",
     "barang/tambah"   => "Tambah Data Barang",
     "barang/ubah"     => "Ubah Data Barang",

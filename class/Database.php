@@ -316,6 +316,54 @@ class Database
         return $ok && $affected > 0;
     }
 
+    /**
+     * Menyiapkan pola LIKE. Karakter %, _, dan ! dari pengguna dibaca sebagai teks biasa.
+     */
+    private function buildLikePattern($keyword)
+    {
+        return "%" . strtr($keyword, ["!" => "!!", "%" => "!%", "_" => "!_"]) . "%";
+    }
+
+    /**
+     * Menghitung artikel yang judulnya cocok dengan kata kunci (Praktikum 13).
+     */
+    public function countArticles($keyword)
+    {
+        $like = $this->buildLikePattern($keyword);
+        $stmt = $this->conn->prepare(
+            "SELECT COUNT(*) AS total FROM artikel WHERE judul LIKE ? ESCAPE '!'"
+        );
+        $stmt->bind_param("s", $like);
+        $stmt->execute();
+        $total = (int) $stmt->get_result()->fetch_assoc()["total"];
+        $stmt->close();
+        return $total;
+    }
+
+    /**
+     * Mengambil satu halaman artikel dengan LIMIT dan OFFSET (Praktikum 13).
+     */
+    public function searchArticles($keyword, $limit, $offset)
+    {
+        $like = $this->buildLikePattern($keyword);
+        $stmt = $this->conn->prepare(
+            "SELECT id, judul, isi, created_at
+             FROM artikel
+             WHERE judul LIKE ? ESCAPE '!'
+             ORDER BY id DESC
+             LIMIT ? OFFSET ?"
+        );
+        $stmt->bind_param("sii", $like, $limit, $offset);
+        $stmt->execute();
+        $rows = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $stmt->close();
+        foreach ($rows as &$row) {
+            $row["id"] = (int) $row["id"];
+        }
+        unset($row);
+        return $rows;
+    }
+
     public function close()
     {
         if ($this->conn) {
