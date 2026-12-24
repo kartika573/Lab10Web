@@ -1,3 +1,92 @@
+# Praktikum 13: Testing, Debugging, Evaluasi Performa, dan Usability
+
+**Mata Kuliah:** Pemrograman Web (IFE306)  
+**Nama:** Kartika Juliana Sasongko  
+**NIM / Kelas:** 312310267 / TI.25.1D  
+**Program Studi:** Teknik Informatika, Universitas Pelita Bangsa  
+**Branch:** `praktikum-13`, digabung ke `main`
+
+Praktikum ini menguji aplikasi Lab10Web, memperbaiki masalah yang terbukti, dan menambah daftar artikel dengan pagination serta pencarian tanpa reload.
+
+![Halaman daftar artikel](screenshots/praktikum13/aj01-halaman-1.png)
+
+## Fitur baru
+
+- Alamat halaman: `/lab10_php_oop/artikel/index`
+- Endpoint: `GET /lab10_php_oop/api/artikel-list.php?q=kata&page=1`
+- 10 artikel per halaman dengan `LIMIT` dan `OFFSET`
+- Pencarian judul dengan `LIKE`, prepared statement, dan debounce 350 ms
+- Nomor halaman, sorotan kata kunci, skeleton, serta pesan saat kosong atau gagal
+- Semua teks masuk ke DOM lewat `textContent`, tanpa `innerHTML`
+
+| Kondisi | Status |
+| :--- | :---: |
+| Berhasil, termasuk hasil kosong | `200` |
+| Kata kunci berupa array atau lebih dari 200 karakter | `400` |
+| Method selain GET | `405` |
+| Gangguan server atau database | `500` |
+
+Halaman di luar rentang diarahkan ke halaman terakhir. Nilai `page` yang tidak valid dianggap halaman 1.
+
+## File yang ditambah dan diubah
+
+| File | Keterangan |
+| :--- | :--- |
+| `api/artikel-list.php` | Baru, endpoint pagination dan pencarian |
+| `module/artikel/index.php` | Baru, halaman daftar artikel |
+| `assets/js/artikel-list.js` | Baru, Fetch, debounce, dan pagination |
+| `assets/css/artikel-list.css` | Baru, hanya dimuat di halaman daftar artikel |
+| `assets/favicon.svg` | Baru, ikon aplikasi |
+| `database/seed_uji_p13.sql`, `database/cleanup_uji_p13.sql` | Baru, membuat dan menghapus data uji |
+| `class/Database.php` | Method `countArticles()` dan `searchArticles()` |
+| `index.php` | Route `artikel/index` dan fungsi `assetUrl()` |
+| `template/`, `module/artikel/api-demo.php` | Menu, identitas praktikum, dan versi aset |
+| `.htaccess` | Kompresi gzip dan cache aset |
+
+## Hasil pengujian
+
+Pengujian dijalankan pada 24 Desember 2026 di Ubuntu 24.04 dengan Apache, PHP 8.3, dan MariaDB, bukan di XAMPP.
+
+| Kelompok | Jumlah | Hasil akhir |
+| :--- | :---: | :---: |
+| Fungsional (TC) | 14 | PASS |
+| Pagination dan pencarian (AJ) | 8 | PASS |
+| Kasus khusus (KT) | 16 | PASS |
+| Regresi Praktikum 10 sampai 12 (RG) | 8 | PASS |
+
+Lima kasus khusus gagal pada versi awal, lalu lulus setelah diperbaiki.
+
+## Masalah yang diperbaiki
+
+1. Kata kunci `%` dan `_` menampilkan semua artikel.
+2. Halaman di luar rentang mengembalikan data kosong.
+3. Hasil pencarian lama dapat menimpa hasil terbaru.
+4. Parameter `q[]` menyebabkan status 500.
+5. Isi halaman bergeser saat data tiba.
+6. Ikon aplikasi menghasilkan status 404.
+
+## Performa
+
+| Halaman | Transfer sebelum | Transfer sesudah | Skor Performance |
+| :--- | :---: | :---: | :---: |
+| Login | 13,5 kB | 6,2 kB | 100 tetap 100 |
+| Daftar artikel | 36,8 kB | 15,7 kB | 100 tetap 100 |
+
+Nilai diambil dari median lima audit Lighthouse mode seluler di localhost.
+
+Di XAMPP, kompresi baru aktif jika baris `LoadModule deflate_module` dan `LoadModule filter_module` pada `apache/conf/httpd.conf` tidak diawali tanda `#`. Tanpa modul itu aplikasi tetap berjalan, hanya ukurannya tidak berkurang.
+
+## Usability
+
+Observasi kepada tiga responden belum dilakukan. Lembar isiannya ada di `laporan/Lembar_Usability_Lab13.xlsx`.
+
+## Dokumen
+
+- [Laporan DOCX](laporan/Laporan_Lab13Web.docx) dan [PDF](laporan/Laporan_Lab13Web.pdf)
+- [Daftar screenshot](screenshots/praktikum13/MANIFEST.md)
+
+---
+
 # Praktikum 12: Integrasi API dan Web Dinamis (`Lab10Web` / `lab10_php_oop`)
 
 **Mata Kuliah:** Pemrograman Web (IFE306) — Praktikum 12  
