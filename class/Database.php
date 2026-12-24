@@ -317,13 +317,21 @@ class Database
     }
 
     /**
+     * Menyiapkan pola LIKE. Karakter %, _, dan ! dari pengguna dibaca sebagai teks biasa.
+     */
+    private function buildLikePattern($keyword)
+    {
+        return "%" . strtr($keyword, ["!" => "!!", "%" => "!%", "_" => "!_"]) . "%";
+    }
+
+    /**
      * Menghitung artikel yang judulnya cocok dengan kata kunci (Praktikum 13).
      */
     public function countArticles($keyword)
     {
-        $like = "%" . $keyword . "%";
+        $like = $this->buildLikePattern($keyword);
         $stmt = $this->conn->prepare(
-            "SELECT COUNT(*) AS total FROM artikel WHERE judul LIKE ?"
+            "SELECT COUNT(*) AS total FROM artikel WHERE judul LIKE ? ESCAPE '!'"
         );
         $stmt->bind_param("s", $like);
         $stmt->execute();
@@ -337,11 +345,11 @@ class Database
      */
     public function searchArticles($keyword, $limit, $offset)
     {
-        $like = "%" . $keyword . "%";
+        $like = $this->buildLikePattern($keyword);
         $stmt = $this->conn->prepare(
             "SELECT id, judul, isi, created_at
              FROM artikel
-             WHERE judul LIKE ?
+             WHERE judul LIKE ? ESCAPE '!'
              ORDER BY id DESC
              LIMIT ? OFFSET ?"
         );
