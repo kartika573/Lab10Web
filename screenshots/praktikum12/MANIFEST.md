@@ -11,7 +11,7 @@
 | 02 | `02-xampp-control.png` | ASLI | XAMPP Control Panel (`C:\xampp2`) | Menampilkan Apache dan MySQL berstatus *Running* |
 | 03 | `03-db-awal.png` | ASLI | `http://localhost/phpmyadmin/index.php?route=/sql&db=lab10_oop&table=artikel` | Tabel `artikel` berisi 2 data awal sebelum pengujian |
 | 04 | `04-get-endpoint-json.png` | ASLI | `http://localhost/lab10_php_oop/api/artikel.php` | Respons JSON murni HTTP `200 OK` (`success: true`, 2 artikel urut `id DESC`) |
-| 05 | `05-get-network-tab.png` | **PERLU DIAMBIL MANUAL** | DevTools -> Network (`artikel/api-demo`) | Menampilkan status `200` dan header `Content-Type: application/json; charset=utf-8` |
+| 05 | `05-get-network-tab.png` | ASLI | DevTools -> Network (`artikel/api-demo`) | Menampilkan status `200 OK` dan header `Content-Type: application/json; charset=utf-8` |
 | 06 | `06-api-demo-daftar.png` | ASLI | `http://localhost/lab10_php_oop/artikel/api-demo` | Halaman demo memuat daftar 2 artikel via Fetch + info login |
 | 07 | `07-state-memuat.png` | ASLI | `http://localhost/lab10_php_oop/artikel/api-demo` (CDP Slow 3G) | Menampilkan state `"Memuat data..."` saat *throttling* jaringan Chrome aktif |
 | 08 | `08-state-kosong.png` | ASLI | `http://localhost/lab10_php_oop/artikel/api-demo` | Menampilkan `"Belum ada artikel."` saat tabel `artikel` dikosongkan sementara (`curl`: `200`, `"data":[]`) |
